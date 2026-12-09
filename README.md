@@ -1,31 +1,49 @@
-# UAE Market Entry — Expansion Prospects
+# Dubai Expansion Desk — Expansion Prospects
 
 Shared prospect database and outreach workbench for a UAE market-entry consulting practice
-(RAKEZ freelance permit). Maintained by **Shanker** (on-ground, UAE) and the research partner (data & research).
+(RAKEZ freelance permit). Maintained by **Shanker** (on-ground, Dubai) and the research partner (data & research).
 
 ## What is in this repo
 
 | File | Purpose |
 |---|---|
-| `index.html` | Single-page application: filters, signals, pipeline status, outreach-email generator, add-company helper |
-| `data/companies.json` | The live dataset (same data as the Excel workbook, in app-ready form) |
-| `Mission Dubai — Executive Employment Master Database.xlsx` | Master Excel workbook — sheet `Expansion Prospects` is the working sheet |
+| `index.html` | Workbench app: table / pipeline / dashboard / compare views, saved views, notes & activity log, 3-template outreach-email generator |
+| `data/companies.json` | The live dataset (same data as the Excel workbook, app-ready form) |
+| `Mission Dubai — Executive Employment Master Database.xlsx` | Master workbook — sheet `Expansion Prospects` (21 columns) |
 
 ## Quick start
 
 1. Open the site: https://deepmindq.github.io/shanker/
-2. **Filters**: country, size band, GCC footprint (verified-none / not-checked / disqualified), vertical, signals.
-3. **Email**: open any company → *Generate outreach email* → edit → **Copy** → paste into Gmail. Set your sender details once in *Email settings* (stored locally in your browser).
-4. **Pipeline**: set Status per company (New → Contacted → Replied → Pilot → Client). Saved locally; use *Export status changes* to merge into the data file.
-5. **Add companies daily**: *+ Add company* → generate the JSON record → paste it into `data/companies.json` via GitHub's web editor (pencil icon) → commit. The research partner picks up new records, deep-fills research, and keeps the Excel workbook in sync.
+2. **Views**: `Table` (dense CRM grid) · `Pipeline` (drag-and-drop kanban) · `Dashboard` (coverage, funnel, market mix, vertical-exclusivity map) · `Compare` (pin up to 5 companies side-by-side).
+3. **Filters**: market, vertical, status, size band (verified / 100–200 / 201–500), GCC check, plus chips for News / Certified / DM-email / LinkedIn / Deep-300. Save any combination as a **saved view**.
+4. **Email**: open any company → *✉ Draft email* → pick First touch / Follow-up #2 / Vertical-specific → **Copy** (auto-logged) or *Open in mail*. Set your signature once in *Email sender settings* (stored locally).
+5. **Pipeline discipline**: statuses are saved locally per browser; use *Export* / *Import* to move them between machines.
+6. **Add companies daily**: *+ Add company* → generate the JSON row → paste it into `data/companies.json` via GitHub's web editor → commit. The research partner picks it up, deep-fills research, and regenerates the workbook.
+
+## Column map (workbook, `Expansion Prospects`)
+
+| # | Column |
+|---|---|
+| A–H | Company ID, Company, Website, Headcount Band, Services, Source URL, Headcount Source, Middle East presence |
+| I | How to approach the company |
+| J–Q | CEO, CEO LinkedIn, CXO-2, CXO-2 LinkedIn, CXO-3, CXO-3 LinkedIn |
+| R | Suggested Verticals |
+| S | Certifications & Partnerships |
+| T | Named Clients / Case Studies |
+| U | Recent Signals |
 
 ## Working rules
 
-- **One client per suggested vertical** — the `Suggested Verticals` column exists so two retained clients never compete in the same vertical.
-- **GCC office found ⇒ disqualified** — clients must have **no** office in UAE, Saudi Arabia, Qatar, Bahrain, Oman or Kuwait. Such rows stay in the data flagged `Disqualified` for reference.
-- **No fabrication** — contact names come from public sources (company sites, LinkedIn snippets, press). Where a leader is not verifiable, the row says so; verify on LinkedIn before outreach.
-- `Middle East presence` column states exactly how the GCC check was done: *checked site pages*, *web search only*, or *Not checked*.
+- **One client per suggested vertical** — check the Dashboard's vertical-exclusivity map before pitching a vertical.
+- **GCC office found ⇒ disqualified** — clients must have **no** office in UAE, Saudi Arabia, Qatar, Bahrain, Oman or Kuwait. Such rows stay flagged `Disqualified` for reference.
+- **No fabrication** — contact names come from public sources (company sites, event directories, press). Where a leader is not verifiable the row says `CEO/Founder — confirm via LinkedIn`.
+- **Size bands** — "100–500" is the target range. Bands marked *not verified* need a confirm call before serious outreach.
+- `Middle East presence` states exactly how the GCC check was done: *checked site pages (date)* or *Not checked*.
+- **Deep rows** (the 300 best-fit companies) carry certifications, named clients, recent signals and an analyst-written *What's happening now* brief. Light rows carry the core fields and are marked accordingly.
 
-## Data sync
+## Data sources & method
 
-The Excel workbook and `data/companies.json` are generated from the same curated dataset. After any change, the research partner regenerates both and pushes in one commit, so the two never drift apart.
+- Seed rows: GITEX Global 2025/2026 exhibitor directories, UK/Gulf and EU trade delegations (techUK, RisingSud, Polish government, Serbian IT delegation).
+- Wave-2 rows: official GITEX Global 2026 + Expand North Star 2026 exhibitor directories (target sourcing markets only), then per-company website verification.
+- Every row: website check, GCC-footprint scan (office/address/phone evidence), leadership extraction from team pages, vertical mapping. Deep rows add clients/certifications/news pages + Google News signals + GLM-written narrative.
+- Excel workbook and `data/companies.json` are generated from the same curated dataset in one commit, so they never drift.

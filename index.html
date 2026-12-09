@@ -3,474 +3,743 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UAE Market Entry — Expansion Prospects</title>
+<title>Dubai Expansion Desk — Expansion Prospects</title>
 <style>
-  :root {
-    --bg: #f6f8fa; --card: #ffffff; --ink: #1f2937; --muted: #6b7280;
-    --line: #e5e7eb; --accent: #0e7490; --accent2: #0891b2; --ok: #059669;
-    --warn: #b45309; --bad: #b91c1c; --chip: #eef2f7;
+  :root{
+    --navy:#0A2540; --navy2:#123a5f; --sky:#38bdf8; --sky-l:#e0f2fe; --sky-b:#bae6fd;
+    --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#dbe3ec;
+    --ok:#059669; --warn:#b45309; --bad:#b91c1c; --violet:#6d28d9;
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
-  header { background: #0f172a; color: #e2e8f0; padding: 14px 20px; }
-  header h1 { margin: 0 0 2px; font-size: 18px; font-weight: 600; }
-  header p { margin: 0; color: #94a3b8; font-size: 12.5px; }
-  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 20px 0; }
-  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 5px 12px; font-size: 12.5px; color: var(--muted); }
-  .chip b { color: var(--ink); }
-  .toolbar { background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: 0; z-index: 5; }
-  .toolbar input[type=text], .toolbar select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; color: var(--ink); }
-  .toolbar input[type=text] { min-width: 240px; flex: 1; }
-  .toolbar button { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; font-size: 13px; }
-  .toolbar button.ghost { background: #fff; color: var(--accent); }
-  .toolbar button:hover { background: var(--accent2); }
-  .toolbar button.ghost:hover { background: var(--chip); }
-  .wrap { padding: 14px 20px 60px; overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  th { background: #f1f5f9; text-align: left; padding: 9px 10px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; }
-  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tr:hover td { background: #f8fafc; }
-  .name-cell a { color: var(--accent); font-weight: 600; text-decoration: none; }
-  .name-cell a:hover { text-decoration: underline; }
-  .sub { color: var(--muted); font-size: 12px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; }
-  .pill.none { background: #ecfdf5; color: var(--ok); }
-  .pill.checked-no { background: #eff6ff; color: #1d4ed8; }
-  .pill.notchecked { background: var(--chip); color: var(--muted); }
-  .pill.disq { background: #fef2f2; color: var(--bad); }
-  .pill.status { background: var(--chip); color: var(--ink); }
-  .pill.status.Contacted { background: #fff7ed; color: var(--warn); }
-  .pill.status.Replied { background: #eff6ff; color: #1d4ed8; }
-  .pill.status.Pilot { background: #f5f3ff; color: #6d28d9; }
-  .pill.status.Client { background: #ecfdf5; color: var(--ok); }
-  .pill.status.Disqualified { background: #fef2f2; color: var(--bad); }
-  .sig { color: var(--warn); }
-  .btnrow { display: flex; gap: 6px; }
-  .mini { padding: 4px 9px; font-size: 12px; border-radius: 7px; border: 1px solid var(--line); background: #fff; color: var(--accent); cursor: pointer; }
-  .mini:hover { background: var(--chip); }
-  .mini.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .mini.primary:hover { background: var(--accent2); }
-  .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 50; overflow-y: auto; }
-  .overlay.open { display: flex; }
-  .modal { background: var(--card); border-radius: 14px; max-width: 760px; width: 100%; padding: 22px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
-  .modal h2 { margin: 0 0 4px; font-size: 18px; }
-  .modal h3 { margin: 18px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  .modal .close { float: right; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
-  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 10px; font-size: 13px; }
-  .kv .k { color: var(--muted); }
-  .modal textarea { width: 100%; min-height: 300px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13px; }
-  .modal input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
-  .modal label { font-size: 12.5px; color: var(--muted); display: block; margin-top: 6px; }
-  .actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .actions button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; font-size: 13px; }
-  .actions button.ghost { background: #fff; color: var(--accent); }
-  .note { background: var(--chip); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
-  .helpbox { font-size: 13px; line-height: 1.55; color: var(--ink); }
-  .helpbox code { background: var(--chip); padding: 1px 5px; border-radius: 4px; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px}
+  header{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#eaf2fb;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-size:17px;font-weight:700;letter-spacing:.02em}
+  .logo span{color:var(--sky)}
+  header .sub{font-size:11.5px;color:#93b4d4}
+  #search{flex:1;min-width:260px;padding:8px 12px;border-radius:9px;border:1px solid #2c5larger;border:1px solid #2c5684;background:#0d2c49;color:#eaf2fb;font-size:13px;outline:none}
+  #search::placeholder{color:#7ba2c7}
+  header button{padding:8px 13px;border-radius:9px;border:1px solid #35618f;background:#123a5f;color:#dcebf9;cursor:pointer;font-size:12.5px;font-weight:600}
+  header button:hover{background:#1b4a78}
+  header button.primary{background:var(--sky);border-color:var(--sky);color:#062c44}
+  header button.primary:hover{background:#0ea5e9}
+  .viewbtns{display:flex;gap:6px}
+  .viewbtns button{opacity:.75}
+  .viewbtns button.active{opacity:1;background:var(--sky);color:#062c44;border-color:var(--sky)}
+  .filterbar{background:var(--card);border-bottom:1px solid var(--line);padding:9px 20px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;position:sticky;top:0;z-index:6}
+  .filterbar select,.filterbar input[type=text]{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;color:var(--ink)}
+  .chip{background:var(--sky-l);border:1px solid var(--sky-b);color:#0c4a6e;border-radius:14px;padding:4px 11px;font-size:12px;font-weight:600}
+  .chip b{color:var(--navy)}
+  .fchip{background:#eef4fb;border:1px solid var(--line);border-radius:14px;padding:4px 11px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+  .fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .viewsel{display:flex;gap:6px;align-items:center;margin-left:auto}
+  .wrap{padding:12px 20px 70px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th{background:var(--navy);color:#cfe3f7;text-align:left;padding:8px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;position:sticky;top:37px;z-index:2}
+  td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#f6fafd}
+  a{color:#0b5a9d;text-decoration:none;font-weight:600}
+  a:hover{text-decoration:underline}
+  .muted{color:var(--muted)}
+  .small{font-size:11.5px}
+  .pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap}
+  .pill.none{background:#ecfdf5;color:var(--ok)}
+  .pill.checked{background:var(--sky-l);color:#0c4a6e}
+  .pill.disq{background:#fef2f2;color:var(--bad)}
+  .pill.deep{background:#ede9fe;color:var(--violet)}
+  .pill.status.New{background:#eef4fb;color:var(--muted)}
+  .pill.status.Contacted{background:#fff7ed;color:var(--warn)}
+  .pill.status.Replied{background:var(--sky-l);color:#0369a1}
+  .pill.status.Pilot{background:#f5f3ff;color:var(--violet)}
+  .pill.status.Client{background:#ecfdf5;color:var(--ok)}
+  .pill.status.Disqualified{background:#fef2f2;color:var(--bad)}
+  .mini{padding:4px 9px;font-size:11.5px;border-radius:7px;border:1px solid var(--line);background:#fff;color:#0b5a9d;cursor:pointer;font-weight:600}
+  .mini:hover{background:var(--sky-l)}
+  .mini.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .mini.primary:hover{background:var(--navy2)}
+  .star{cursor:pointer;font-size:15px;color:#cbd5e1}
+  .star.on{color:#f59e0b}
+  /* drawer */
+  .overlay{position:fixed;inset:0;background:rgba(10,37,64,.5);display:none;z-index:40}
+  .overlay.open{display:block}
+  .drawer{position:fixed;top:0;right:-760px;width:min(760px,96vw);height:100vh;background:var(--card);box-shadow:-12px 0 40px rgba(0,0,0,.25);transition:right .22s;z-index:41;display:flex;flex-direction:column}
+  .drawer.open{right:0}
+  .dhead{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:flex-start;gap:10px}
+  .dhead h2{margin:0;font-size:16px;flex:1}
+  .dhead .x{background:none;border:none;color:#9fc3e8;font-size:20px;cursor:pointer}
+  .dbody{padding:16px 20px 40px;overflow-y:auto;flex:1}
+  .sect{margin:14px 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .kv{display:grid;grid-template-columns:170px 1fr;gap:4px 10px;font-size:12.8px}
+  .kv .k{color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tag{background:var(--sky-l);border:1px solid var(--sky-b);color:#0c4a6e;border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:600}
+  .tag.v{background:#f5f3ff;border-color:#ddd6fe;color:var(--violet)}
+  .tag.g{background:#fef2f2;border-color:#fecaca;color:var(--bad)}
+  textarea{width:100%;min-height:70px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;resize:vertical}
+  select,input[type=text],input[type=email]{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;background:#fff}
+  .emailbox{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .emailbox .subj{font-weight:700;margin-bottom:6px}
+  pre.body{white-space:pre-wrap;font:12px/1.55 ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;max-height:260px;overflow:auto}
+  .act{font-size:11.8px;color:var(--muted);padding:3px 0;border-bottom:1px dashed var(--line)}
+  /* kanban */
+  .kanban{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding-bottom:30px}
+  .kcol{flex:0 0 236px;background:#e8eef5;border:1px solid var(--line);border-radius:12px;min-height:320px;padding:8px}
+  .kcol h4{margin:2px 4px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .kcol h4 b{color:var(--navy)}
+  .kcard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 9px;margin-bottom:7px;cursor:grab;font-size:12.3px;box-shadow:0 1px 2px rgba(10,37,64,.06)}
+  .kcard:active{cursor:grabbing}
+  .kcard.dragging{opacity:.45}
+  .kcol.over{background:var(--sky-l);border-color:var(--sky)}
+  /* dashboard */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .kpi .n{font-size:24px;font-weight:800;color:var(--navy)}
+  .kpi .l{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .bar{height:9px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:4px 0 12px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),#0ea5e9)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  /* compare */
+  .cmp{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+  .cmp th{position:static;background:var(--navy)}
+  .cmp td,.cmp th{border:1px solid var(--line);padding:7px 9px;vertical-align:top;font-size:12.3px}
+  .cmp td:first-child{background:#f8fafc;font-weight:700;color:var(--muted);width:130px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(10,37,64,.55);display:none;align-items:flex-start;justify-content:center;padding:50px 16px;z-index:60;overflow:auto}
+  .modal.open{display:flex}
+  .mbox{background:#fff;border-radius:14px;max-width:680px;width:100%;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .mbox h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 18px;border-radius:10px;font-size:12.5px;display:none;z-index:99}
+  .helpx{float:right;background:none;border:none;font-size:19px;cursor:pointer;color:var(--muted)}
+  .warnbox{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:10px 14px;border-radius:10px;margin:10px 0}
 </style>
 </head>
 <body>
 <header>
-  <h1>UAE Market Entry — Expansion Prospects</h1>
-  <p>Shared prospect database &amp; outreach workbench · maintained by Shanker + research partner · data file: <code>data/companies.json</code></p>
+  <div>
+    <div class="logo">Dubai Expansion Desk <span>/ Expansion Prospects</span></div>
+    <div class="sub" id="hdrsub">Loading dataset…</div>
+  </div>
+  <input id="search" type="text" placeholder="Search company, CEO, service, vertical, signal…">
+  <div class="viewbtns">
+    <button id="v-table" class="active">Table</button>
+    <button id="v-kanban">Pipeline</button>
+    <button id="v-dash">Dashboard</button>
+    <button id="v-cmp">Compare (<span id="cmpn">0</span>)</button>
+  </div>
+  <button class="primary" id="btnAdd">+ Add company</button>
+  <button id="btnExport">Export</button>
+  <button id="btnImport">Import</button>
+  <button id="btnHelp">?</button>
 </header>
 
-<div class="stats" id="stats"></div>
-
-<div class="toolbar">
-  <input type="text" id="q" placeholder="Search company, service, country, contact…">
-  <select id="fCountry"><option value="">All countries</option></select>
-  <select id="fSize"><option value="">All sizes</option></select>
-  <select id="fGcc"><option value="">GCC footprint: all</option>
-    <option value="none_found">Verified none found</option>
-    <option value="not_checked">Not checked</option>
-    <option value="gcc_office">GCC office (disqualified)</option>
+<div class="filterbar" id="filterbar">
+  <select id="f-country"><option value="">All markets</option></select>
+  <select id="f-vertical"><option value="">All verticals</option></select>
+  <select id="f-status"><option value="">All statuses</option></select>
+  <select id="f-size">
+    <option value="">Any size</option>
+    <option value="verified">Size verified (100–500)</option>
+    <option value="unverified">Size not verified</option>
+    <option value="100-200">100–200</option>
+    <option value="201-500">201–500</option>
   </select>
-  <select id="fStatus"><option value="">Status: all</option>
-    <option>New</option><option>Contacted</option><option>Replied</option>
-    <option>Pilot</option><option>Client</option><option>Disqualified</option>
+  <select id="f-gcc">
+    <option value="">GCC check: all</option>
+    <option value="clear">Verified — no GCC office</option>
+    <option value="disq">Disqualified (GCC office)</option>
+    <option value="unchecked">Not checked</option>
   </select>
-  <select id="fVertical"><option value="">All verticals</option></select>
-  <label style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px;">
-    <input type="checkbox" id="fSignals"> has signals
-  </label>
-  <button class="ghost" id="btnEmail">Email settings</button>
-  <button id="btnAdd">+ Add company</button>
-  <button class="ghost" id="btnExport">Export status changes</button>
-  <button class="ghost" id="btnHelp">How to use</button>
-</div>
-
-<div class="wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th><th>Company</th><th>HQ</th><th>Headcount</th><th>Services</th>
-        <th>ME / GCC presence</th><th>Suggested verticals</th><th>Status</th><th>Signals</th><th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <p class="sub" id="count" style="margin-top:10px;"></p>
-</div>
-
-<div class="overlay" id="ovDetail">
-  <div class="modal">
-    <button class="close" data-close="ovDetail">&times;</button>
-    <h2 id="dName"></h2>
-    <div class="sub" id="dSub"></div>
-    <h3>Profile</h3>
-    <div class="kv" id="dKv"></div>
-    <h3>How to approach the company</h3>
-    <div id="dApproach" class="helpbox"></div>
-    <h3>Contacts &amp; sources</h3>
-    <div class="kv" id="dContacts"></div>
-    <h3>Status</h3>
-    <select id="dStatus" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;">
-      <option>New</option><option>Contacted</option><option>Replied</option>
-      <option>Pilot</option><option>Client</option><option>Disqualified</option>
-    </select>
-    <div class="actions">
-      <button id="dEmailBtn">Generate outreach email</button>
-      <button class="ghost" id="dCopyJson">Copy record JSON</button>
-      <button class="ghost" id="dSite">Open website</button>
-    </div>
-    <div class="note">Status changes are saved in this browser and included in &ldquo;Export status changes&rdquo;. To share them with your research partner, paste the exported JSON into <code>data/companies.json</code> on GitHub (edit icon).</div>
+  <span class="fchip" data-flag="news_found" title="Recent news found">News</span>
+  <span class="fchip" data-flag="certified" title="Certifications found">Certified</span>
+  <span class="fchip" data-flag="has_email" title="Public decision-maker email">DM email</span>
+  <span class="fchip" data-flag="has_li" title="LinkedIn found">LinkedIn</span>
+  <span class="fchip" data-flag="deep" title="Deep-researched rows">Deep 300</span>
+  <div class="viewsel">
+    <select id="savedViews"><option value="">Saved views…</option></select>
+    <button class="mini" id="btnSaveView">Save view</button>
+    <button class="mini" id="btnDelView">Del</button>
+    <button class="mini" id="btnClear">Clear</button>
   </div>
 </div>
 
-<div class="overlay" id="ovEmail">
-  <div class="modal">
-    <button class="close" data-close="ovEmail">&times;</button>
-    <h2>Outreach email draft</h2>
-    <div class="sub" id="eFor"></div>
-    <label>Subject</label>
-    <input type="text" id="eSubject" readonly>
-    <label>Body — edit freely, then copy into Gmail</label>
-    <textarea id="eBody"></textarea>
-    <div class="actions">
-      <button id="eCopy">Copy email</button>
-      <button class="ghost" id="eMailto">Open in mail client (mailto)</button>
-    </div>
-    <div class="note">Sender details come from Email settings (stored locally in your browser). The draft uses the researched profile: services, suggested verticals, GCC status and the approach playbook.</div>
-  </div>
-</div>
+<div class="wrap" id="main"></div>
 
-<div class="overlay" id="ovSettings">
-  <div class="modal">
-    <button class="close" data-close="ovSettings">&times;</button>
-    <h2>Email settings</h2>
-    <label>Your name</label><input type="text" id="sName" placeholder="e.g. Shanker">
-    <label>Your email</label><input type="text" id="sEmail" placeholder="you@gmail.com">
-    <label>Your phone / WhatsApp</label><input type="text" id="sPhone" placeholder="+971 …">
-    <label>Base location line</label><input type="text" id="sLoc" placeholder="Independent sales & marketing consultant, UAE (RAKEZ freelance permit)">
-    <label>Your monthly retainer offer (shown in email)</label>
-    <input type="text" id="sOffer" placeholder="e.g. Fixed monthly retainer of US$2,500 for on-ground pipeline building in the UAE, with a pilot market-entry brief to start">
-    <div class="actions"><button id="sSave">Save settings</button></div>
-  </div>
-</div>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer"></aside>
 
-<div class="overlay" id="ovAdd">
-  <div class="modal">
-    <button class="close" data-close="ovAdd">&times;</button>
-    <h2>Add a company</h2>
-    <p class="sub">Fill what you know — generate the record, then paste it into <code>data/companies.json</code> on GitHub (open the file, click the pencil edit icon, add the object before the final <code>]</code>, commit). Your research partner picks it up and deep-fills the rest.</p>
-    <label>Company name</label><input type="text" id="aName">
-    <label>Website</label><input type="text" id="aSite" placeholder="https://">
-    <label>HQ city, country</label><input type="text" id="aHq" placeholder="e.g. Pune, India">
-    <label>Headcount band</label><input type="text" id="aSize" placeholder="e.g. 100–250 (LinkedIn)">
-    <label>Services</label><input type="text" id="aServices" placeholder="comma separated">
-    <label>Suggested verticals</label><input type="text" id="aVert" placeholder="comma separated">
-    <label>CEO / founder name</label><input type="text" id="aCeo">
-    <label>Notes / signals</label><input type="text" id="aNotes">
-    <div class="actions"><button id="aGen">Generate JSON</button></div>
-    <label>Generated record — copy this</label>
-    <textarea id="aOut" readonly></textarea>
-    <div class="actions"><button class="ghost" id="aCopy">Copy JSON</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="ovHelp">
-  <div class="modal">
-    <button class="close" data-close="ovHelp">&times;</button>
-    <h2>How we work together</h2>
-    <div class="helpbox">
-      <p><b>Daily workflow</b></p>
-      <ol>
-        <li><b>Find prospects:</b> use the filters (country, size band, GCC footprint, vertical) to pick today's shortlist. The <span class="sig">&#9679;</span> Signals column flags companies with public expansion intent (Gulf delegations, hiring, funding, partnerships).</li>
-        <li><b>Prepare outreach:</b> open a row, check the approach playbook, click <i>Generate outreach email</i>, copy, and send from Gmail. The draft is built from the researched profile — tweak before sending.</li>
-        <li><b>Track pipeline:</b> set Status per company (New &rarr; Contacted &rarr; Replied &rarr; Pilot &rarr; Client). Saved in this browser; use <i>Export status changes</i> to move them into the shared data file.</li>
-        <li><b>Add companies:</b> use <i>+ Add company</i> to generate a JSON record, paste it into <code>data/companies.json</code> via GitHub's editor and commit. Both partners work from the same file.</li>
-        <li><b>Master data:</b> the Excel workbook and this app share the same dataset; the research partner keeps both in sync on every update.</li>
-      </ol>
-      <p><b>Rules of engagement</b></p>
-      <ul>
-        <li>One client per suggested vertical — check <i>Suggested verticals</i> before signing a new retainer to avoid competing clients.</li>
-        <li>GCC office found &rarr; row is auto-flagged <span class="pill disq">DISQUALIFIED</span> (clients must have no GCC presence).</li>
-        <li>Contact data comes from public sources only; verify names on LinkedIn before outreach.</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
-<footer>Static app on GitHub Pages · data: data/companies.json · no tracking, no backend</footer>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json" style="display:none">
 
 <script>
-let DATA = [];
-let CURRENT = null;
-const LS = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
-  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+"use strict";
+/* ================= state ================= */
+const STATUSES = ["New","Contacted","Replied","Pilot","Client","Disqualified"];
+const VERTICALS = ["BFSI","Government & Smart City","Healthcare","Retail & E-commerce","Energy & Utilities",
+  "Logistics & Transport","Real Estate & Construction","Education","Telecom","Manufacturing","Aviation & Travel","Hospitality"];
+let DATA = [];                 // companies.json
+let filtered = [];
+let view = "table";
+let pins = load("sk2_pins", []);
+const LSK = {
+  status:"sk2_status", notes:"sk2_notes", act:"sk2_act", views:"sk2_views",
+  sender:"sk2_sender", seq:"sk2_seq", disqhide:"sk2_disqhide"
 };
-let statusOverrides = LS.get("ep_status_overrides", {});
+function load(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function esc(s){ return (s==null?"":String(s)).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2200); }
+function statusOf(id){ const m=load(LSK.status,{}); return m[id] || (DATA.find(c=>c.company_id===id)||{}).status || "New"; }
+function setStatus(id, st){ const m=load(LSK.status,{}); m[id]=st; save(LSK.status,m); logAct(id, "status → "+st); if(st==="Disqualified") save(LSK.disqhide,true); }
+function notesOf(id){ return load(LSK.notes,{})[id]||""; }
+function setNotes(id, t){ const m=load(LSK.notes,{}); m[id]=t; save(LSK.notes,m); }
+function actOf(id){ return (load(LSK.act,{}))[id]||[]; }
+function logAct(id, msg){ const m=load(LSK.act,{}); const arr=m[id]||[]; arr.unshift({t:new Date().toLocaleString(),msg}); m[id]=arr.slice(0,80); save(LSK.act,m); }
+function seqOf(id){ return (load(LSK.seq,{}))[id]||[]; }
+function logSeq(id, tpl){ const m=load(LSK.seq,{}); const arr=m[id]||[]; arr.unshift({t:new Date().toLocaleDateString(),tpl}); m[id]=arr.slice(0,30); save(LSK.seq,m); logAct(id,"email sent: "+tpl); }
+function sender(){ return load(LSK.sender,{name:"",email:"",title:"Independent Sales & Marketing Consultant (UAE)",phone:"",cal:""}); }
 
-function gccKey(c) {
-  const t = (c.me_presence_text || "").toLowerCase();
-  if (t.includes("disqualify") || t.includes("gcc office")) return "gcc_office";
-  if (t.startsWith("none found")) return "none_found";
-  return "not_checked";
+/* ================= data load ================= */
+async function boot(){
+  try{
+    const r = await fetch("data/companies.json", {cache:"no-store"});
+    DATA = await r.json();
+  }catch(e){
+    document.getElementById("main").innerHTML =
+      '<div class="warnbox">Could not load <b>data/companies.json</b>. ' +
+      'Open this page via GitHub Pages (https://deepmindq.github.io/shanker/) or run a local server: <code>python3 -m http.server</code>.</div>';
+    return;
+  }
+  document.getElementById("hdrsub").textContent =
+    DATA.length + " companies · " +
+    DATA.filter(c=>c.whats_happening).length + " deep-researched · " +
+    DATA.filter(c=>/disqualify/i.test(c.me_presence_text||"")).length + " disqualified (GCC office)";
+  buildFilterOptions(); applyFilters(); render();
 }
-function statusOf(c) { return (statusOverrides[c.company_id] || c.status || "New"); }
-function esc(s) { return (s == null ? "" : String(s)).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+function buildFilterOptions(){
+  const cs = [...new Set(DATA.map(c=>c.bucket||c.hq_country||"Other"))].sort();
+  const fc = document.getElementById("f-country");
+  cs.forEach(c=>{ const o=document.createElement("option"); o.value=c; o.textContent=c; fc.appendChild(o); });
+  const fv = document.getElementById("f-vertical");
+  VERTICALS.forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=v; fv.appendChild(o); });
+  const fs = document.getElementById("f-status");
+  STATUSES.forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s; fs.appendChild(o); });
+  const sv = document.getElementById("savedViews");
+  refreshViewsMenu();
+}
 
-function normServices(c) {
-  let s = c.services || [];
-  if (typeof s === "string") s = s.split(/[,;]/).map(x => x.trim()).filter(Boolean);
-  return s;
+/* ================= filters ================= */
+const flagSel = new Set();
+function bindFilters(){
+  ["f-country","f-vertical","f-status","f-size","f-gcc"].forEach(id=>{
+    document.getElementById(id).addEventListener("change", applyFilters);
+  });
+  document.getElementById("search").addEventListener("input", ()=>{ applyFilters(); });
+  document.querySelectorAll(".fchip").forEach(ch=>{
+    ch.addEventListener("click", ()=>{
+      ch.classList.toggle("on");
+      const f=ch.dataset.flag;
+      if(ch.classList.contains("on")) flagSel.add(f); else flagSel.delete(f);
+      applyFilters();
+    });
+  });
+  document.getElementById("btnClear").addEventListener("click", ()=>{
+    ["f-country","f-vertical","f-status","f-size","f-gcc"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("search").value=""; flagSel.clear();
+    document.querySelectorAll(".fchip").forEach(c=>c.classList.remove("on"));
+    applyFilters();
+  });
 }
-function normVerticals(c) {
-  let s = c.suggested_verticals || [];
-  if (typeof s === "string") s = s.split(/[,;]/).map(x => x.trim()).filter(Boolean);
-  return s;
+function currentFilters(){
+  return {
+    country:document.getElementById("f-country").value,
+    vertical:document.getElementById("f-vertical").value,
+    status:document.getElementById("f-status").value,
+    size:document.getElementById("f-size").value,
+    gcc:document.getElementById("f-gcc").value,
+    q:document.getElementById("search").value.toLowerCase(),
+    flags:[...flagSel]
+  };
 }
-function normSignals(c) {
-  let s = c.signals || [];
-  if (typeof s === "string") s = [s];
-  return s.filter(Boolean);
+function setFilters(f){
+  document.getElementById("f-country").value=f.country||"";
+  document.getElementById("f-vertical").value=f.vertical||"";
+  document.getElementById("f-status").value=f.status||"";
+  document.getElementById("f-size").value=f.size||"";
+  document.getElementById("f-gcc").value=f.gcc||"";
+  document.getElementById("search").value=f.q||"";
+  flagSel.clear(); (f.flags||[]).forEach(x=>flagSel.add(x));
+  document.querySelectorAll(".fchip").forEach(c=>c.classList.toggle("on", flagSel.has(c.dataset.flag)));
+  applyFilters();
 }
-
-function applyFilters() {
-  const q = document.getElementById("q").value.trim().toLowerCase();
-  const co = document.getElementById("fCountry").value;
-  const sz = document.getElementById("fSize").value;
-  const gc = document.getElementById("fGcc").value;
-  const st = document.getElementById("fStatus").value;
-  const vt = document.getElementById("fVertical").value;
-  const sg = document.getElementById("fSignals").checked;
-  const rows = DATA.filter(c => {
-    if (co && (c.hq_country || "") !== co) return false;
-    if (sz && !(c.headcount_band || "").includes(sz)) return false;
-    if (gc && gccKey(c) !== gc) return false;
-    if (st && statusOf(c) !== st) return false;
-    if (vt && !normVerticals(c).includes(vt)) return false;
-    if (sg && normSignals(c).length === 0) return false;
-    if (q) {
-      const hay = [c.company, c.hq_city, c.hq_country, c.headcount_band, normServices(c).join(" "),
-        (c.approach || ""), (c.ceo_name || ""), normSignals(c).join(" "), c.company_id].join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
+function applyFilters(){
+  const f = currentFilters();
+  filtered = DATA.filter(c=>{
+    const st = statusOf(c.company_id);
+    if(f.country && (c.bucket||c.hq_country||"Other")!==f.country) return false;
+    if(f.vertical && !(c.suggested_verticals||[]).includes(f.vertical)) return false;
+    if(f.status && st!==f.status) return false;
+    if(f.gcc==="disq" && st!=="Disqualified" && !/disqualify/i.test(c.me_presence_text||"")) return false;
+    if(f.gcc==="clear" && (/disqualify/i.test(c.me_presence_text||"") || !/^none found/i.test(c.me_presence_text||""))) return false;
+    if(f.gcc==="unchecked" && !/^not checked/i.test(c.me_presence_text||"")) return false;
+    if(f.size==="verified" && !c.headcount_band) return false;
+    if(f.size==="unverified" && c.headcount_band) return false;
+    if(f.size==="100-200" && !(c.headcount_band&&/^(1\d\d|[1-9]?\d|200)\b|^[1-9]?\d\s*[–-]\s*\d|1[0-9]\d\s*[–-]/.test(c.headcount_band))) return false;
+    if(f.size==="201-500" && !(c.headcount_band&&/2\d\d|3\d\d|4\d\d|500/.test(c.headcount_band))) return false;
+    for(const fl of f.flags){
+      if(fl==="deep" && !c.whats_happening) return false;
+      if(fl==="news_found" && !(c.flags||[]).includes("news_found")) return false;
+      if(fl==="certified" && !(c.flags||[]).includes("certified")) return false;
+      if(fl==="has_email" && !(c.decision_maker_emails||[]).length) return false;
+      if(fl==="has_li" && !(c.linkedin_company||c.ceo_linkedin||(c.cxos||[]).some(x=>x.linkedin))) return false;
+    }
+    if(f.q){
+      const hay=[c.company,c.website,c.ceo_name,(c.services||[]).join(" "),(c.suggested_verticals||[]).join(" "),
+        (c.signals||[]).join(" "),(c.certifications||[]).join(" "),(c.named_clients||[]).join(" "),
+        c.whats_happening||"",c.hq_city||"",c.hq_country||"",c.headcount_band||""].join(" ").toLowerCase();
+      if(!f.q.split(/\s+/).every(t=>hay.includes(t))) return false;
     }
     return true;
   });
-  render(rows);
+  const el=document.getElementById("hdrsub");
+  const tot=DATA.length, dp=DATA.filter(c=>c.whats_happening).length;
+  el.textContent=`Showing ${filtered.length} of ${tot} companies · ${dp} deep-researched`;
+  render();
 }
 
-function render(rows) {
-  const tb = document.getElementById("rows");
-  tb.innerHTML = rows.map(c => {
-    const g = gccKey(c);
-    const gcls = { none_found: "checked-no", gcc_office: "disq", not_checked: "notchecked" }[g];
-    const gtxt = g === "none_found" ? "None found (checked)" : g === "gcc_office" ? "GCC office — DISQ" : "Not checked";
-    const sig = normSignals(c);
-    return `<tr>
-      <td>${esc(c.company_id)}</td>
-      <td class="name-cell"><a href="#" data-detail="${esc(c.company_id)}">${esc(c.company)}</a>
-        <div class="sub">${esc((c.ceo_name || "").replace(/\s*\(.*?\)\s*$/, "")) || ""}</div></td>
-      <td>${esc([c.hq_city, c.hq_country].filter(Boolean).join(", ")) || "—"}</td>
-      <td>${esc(c.headcount_band || "—")}</td>
-      <td class="sub">${esc(normServices(c).slice(0, 4).join(", ")) || "—"}</td>
-      <td><span class="pill ${gcls}">${gtxt}</span></td>
-      <td class="sub">${esc(normVerticals(c).join(", ")) || "—"}</td>
-      <td><span class="pill status ${esc(statusOf(c))}">${esc(statusOf(c))}</span></td>
-      <td>${sig.length ? `<span class="sig" title="${esc(sig.join(" | "))}">&#9679; ${sig.length}</span>` : "—"}</td>
-      <td><div class="btnrow">
-        <button class="mini" data-detail="${esc(c.company_id)}">Open</button>
-        <button class="mini primary" data-email="${esc(c.company_id)}">Email</button>
-      </div></td>
-    </tr>`;
-  }).join("");
-  document.getElementById("count").textContent = `${rows.length} of ${DATA.length} companies shown`;
+/* ================= saved views ================= */
+function refreshViewsMenu(){
+  const m=load(LSK.views,{}); const sv=document.getElementById("savedViews");
+  sv.innerHTML='<option value="">Saved views…</option>';
+  Object.keys(m).forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=k; sv.appendChild(o); });
 }
-
-function renderStats() {
-  const total = DATA.length;
-  const gcc = DATA.filter(c => gccKey(c) === "none_found").length;
-  const disq = DATA.filter(c => gccKey(c) === "gcc_office").length;
-  const sig = DATA.filter(c => normSignals(c).length > 0).length;
-  const st = {};
-  DATA.forEach(c => { const s = statusOf(c); st[s] = (st[s] || 0) + 1; });
-  const chips = [`Total <b>${total}</b>`, `GCC-checked none found <b>${gcc}</b>`, `Disqualified <b>${disq}</b>`, `With signals <b>${sig}</b>`]
-    .concat(Object.entries(st).map(([k, v]) => `${k}: <b>${v}</b>`));
-  document.getElementById("stats").innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join("");
-}
-
-function fillSelect(id, values) {
-  const el = document.getElementById(id);
-  [...new Set(values.filter(Boolean))].sort().forEach(v => {
-    const o = document.createElement("option"); o.value = v; o.textContent = v; el.appendChild(o);
+function bindViews(){
+  document.getElementById("btnSaveView").addEventListener("click", ()=>{
+    const name=prompt("Name this view (e.g. UK cyber, no GCC, CEO known):");
+    if(!name) return;
+    const m=load(LSK.views,{}); m[name]=currentFilters(); save(LSK.views,m); refreshViewsMenu();
+    document.getElementById("savedViews").value=name; toast("View saved");
+  });
+  document.getElementById("savedViews").addEventListener("change", e=>{
+    const m=load(LSK.views,{});
+    if(e.target.value && m[e.target.value]) setFilters(m[e.target.value]);
+  });
+  document.getElementById("btnDelView").addEventListener("click", ()=>{
+    const v=document.getElementById("savedViews").value;
+    if(!v) return; const m=load(LSK.views,{}); delete m[v]; save(LSK.views,m); refreshViewsMenu();
   });
 }
 
-function openDetail(id) {
-  const c = DATA.find(x => x.company_id === id); if (!c) return;
-  CURRENT = c;
-  document.getElementById("dName").textContent = c.company;
-  document.getElementById("dSub").textContent = `${c.company_id} · ${[c.hq_city, c.hq_country].filter(Boolean).join(", ") || "HQ unknown"} · ${c.headcount_band || "size unknown"}`;
-  const kv = [
-    ["Website", c.website ? `<a href="${esc(c.website)}" target="_blank">${esc(c.website)}</a>` : "—"],
-    ["Services", normServices(c).join(", ") || "—"],
-    ["Headcount", (c.headcount_band || "—") + (c.headcount_source_url ? ` <a href="${esc(c.headcount_source_url)}" target="_blank">evidence</a>` : "")],
-    ["ME / GCC", esc(c.me_presence_text || "Not checked") + (c.me_evidence_url ? ` <a href="${esc(c.me_evidence_url)}" target="_blank">evidence</a>` : "")],
-    ["Suggested verticals", normVerticals(c).join(", ") || "—"],
-    ["Signals", normSignals(c).join(" · ") || "—"]
+/* ================= render router ================= */
+function render(){
+  const m=document.getElementById("main");
+  if(view==="table") m.innerHTML=tableHTML();
+  if(view==="kanban") { m.innerHTML='<div class="kanban" id="kb"></div>'; kanbanHTML(); }
+  if(view==="dash") { m.innerHTML=dashHTML(); }
+  if(view==="cmp") { m.innerHTML=cmpHTML(); }
+  if(view==="kanban") bindDnD();
+}
+function tableHTML(){
+  const rows=filtered.map(c=>{
+    const st=statusOf(c.company_id);
+    const pin=pins.includes(c.company_id);
+    const gcc=/disqualify/i.test(c.me_presence_text||"")?'<span class="pill disq">GCC office</span>'
+      : /^none found/i.test(c.me_presence_text||"")?'<span class="pill none">no GCC ✓</span>'
+      : /^not checked/i.test(c.me_presence_text||"")?'<span class="pill">not checked</span>':'<span class="pill checked">web check</span>';
+    const ceo=c.ceo_name||"—";
+    const ceoLink=c.ceo_linkedin?` <a href="${esc(c.ceo_linkedin)}" target="_blank" class="small">in↗</a>`:"";
+    const li=c.linkedin_company?`<a href="${esc(c.linkedin_company)}" target="_blank" title="Company LinkedIn" class="small">in-co↗</a>`:"";
+    return `<tr>
+      <td class="small muted">${esc(c.company_id)}</td>
+      <td class="name-cell"><a href="#" data-open="${esc(c.company_id)}">${esc(c.company)}</a>
+        ${c.website?`<a href="${esc(c.website)}" target="_blank" title="${esc(c.website)}" class="small">↗</a>`:""} ${li}
+        ${c.whats_happening?'<span class="pill deep">deep</span>':""}</td>
+      <td class="small">${esc(c.hq_city||c.hq_country||c.bucket||"")}</td>
+      <td class="small">${esc(c.headcount_band||'<span class="muted">not verified</span>')}</td>
+      <td class="small">${esc((c.services||[]).slice(0,2).join(", "))}</td>
+      <td class="small">${esc((c.suggested_verticals||[]).join(", "))}</td>
+      <td>${gcc}</td>
+      <td class="small">${esc(ceo)}${ceoLink}</td>
+      <td><span class="pill status ${st}">${st}</span></td>
+      <td><span class="star ${pin?"on":""}" data-pin="${esc(c.company_id)}" title="Pin to compare">${pin?"★":"☆"}</span>
+        <button class="mini" data-email="${esc(c.company_id)}">Email</button></td>
+    </tr>`;
+  }).join("");
+  return `<table><thead><tr>
+    <th>ID</th><th>Company</th><th>Market</th><th>Size</th><th>Services</th><th>Verticals</th>
+    <th>GCC check</th><th>CEO</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+/* ================= kanban ================= */
+function kanbanHTML(){
+  const kb=document.getElementById("kb");
+  kb.innerHTML=STATUSES.map(st=>{
+    const items=filtered.filter(c=>statusOf(c.company_id)===st);
+    return `<div class="kcol" data-st="${st}"><h4>${st} <b>${items.length}</b></h4>
+      ${items.map(c=>`<div class="kcard" draggable="true" data-id="${esc(c.company_id)}">
+        <b>${esc(c.company)}</b><div class="small muted">${esc(c.bucket||c.hq_country||"")} ${esc(c.headcount_band||"")}</div>
+        <div style="margin-top:4px"><button class="mini" data-open="${esc(c.company_id)}">Open</button>
+        <button class="mini" data-email="${esc(c.company_id)}">Email</button></div></div>`).join("")}
+    </div>`;
+  }).join("");
+}
+function bindDnD(){
+  document.querySelectorAll(".kcard").forEach(card=>{
+    card.addEventListener("dragstart", e=>{ card.classList.add("dragging"); e.dataTransfer.setData("text/plain", card.dataset.id); });
+    card.addEventListener("dragend", ()=>card.classList.remove("dragging"));
+  });
+  document.querySelectorAll(".kcol").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{
+      e.preventDefault(); col.classList.remove("over");
+      const id=e.dataTransfer.getData("text/plain");
+      if(id){ setStatus(id, col.dataset.st); applyFilters(); toast("Moved to "+col.dataset.st); }
+    });
+  });
+}
+/* ================= dashboard ================= */
+function dashHTML(){
+  const n=DATA.length;
+  const pct=x=>n?Math.round(100*x/n):0;
+  const cnt=k=>DATA.filter(k).length;
+  const stats=[
+    ["Companies",n],["Deep-researched",cnt(c=>c.whats_happening)],
+    ["Size verified",cnt(c=>c.headcount_band)],["CEO named",cnt(c=>c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)],
+    ["LinkedIn found",cnt(c=>c.linkedin_company||c.ceo_linkedin||(c.cxos||[]).some(x=>x.linkedin))],
+    ["DM emails",cnt(c=>(c.decision_maker_emails||[]).length)],
+    ["News found",cnt(c=>(c.flags||[]).includes("news_found"))],
+    ["Certified",cnt(c=>(c.flags||[]).includes("certified"))],
+    ["GCC disqualified",cnt(c=>/disqualify/i.test(c.me_presence_text||""))],
   ];
-  document.getElementById("dKv").innerHTML = kv.map(([k, v]) => `<div class="k">${k}</div><div>${v}</div>`).join("");
-  document.getElementById("dApproach").textContent = c.approach || "Playbook pending — generate with research partner.";
-  const contacts = [];
-  if (c.ceo_name) contacts.push(["CEO / founder", esc(c.ceo_name) + (c.ceo_linkedin ? ` — <a href="${esc(c.ceo_linkedin)}" target="_blank">LinkedIn</a>` : "")]);
-  (c.cxos || []).forEach(x => contacts.push([x.role || "Leader", esc(x.name) + (x.linkedin ? ` — <a href="${esc(x.linkedin)}" target="_blank">LinkedIn</a>` : "")]));
-  (c.source_urls || []).forEach((u, i) => contacts.push([i === 0 ? "Sources" : "", `<a href="${esc(u)}" target="_blank">${esc(u.length > 60 ? u.slice(0, 60) + "…" : u)}</a>`]));
-  document.getElementById("dContacts").innerHTML = contacts.map(([k, v]) => `<div class="k">${k}</div><div>${v}</div>`).join("");
-  document.getElementById("dStatus").value = statusOf(c);
-  openModal("ovDetail");
+  const bars=[["Website",cnt(c=>c.website)],["Size",cnt(c=>c.headcount_band)],["CEO",cnt(c=>c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)],
+    ["LinkedIn",cnt(c=>c.linkedin_company||c.ceo_linkedin)],["Deep",cnt(c=>c.whats_happening)]];
+  const funnel=STATUSES.map(st=>[st,DATA.filter(c=>statusOf(c.company_id)===st).length]);
+  const mix={}; DATA.forEach(c=>{ const b=c.bucket||c.hq_country||"Other"; mix[b]=(mix[b]||0)+1; });
+  const claim={};
+  DATA.forEach(c=>{ const st=statusOf(c.company_id); if(st==="Client"||st==="Pilot"){
+    (c.suggested_verticals||[]).forEach(v=>{ (claim[v]=claim[v]||[]).push(c.company+" ("+st+")"); }); }});
+  const vertRows=VERTICALS.map(v=>{
+    const open=DATA.filter(c=>(c.suggested_verticals||[]).includes(v)).length;
+    const cl=(claim[v]||[]).join("; ")||'<span class="muted">open — pitchable</span>';
+    return `<tr><td><b>${esc(v)}</b></td><td class="small">${open} prospects</td><td class="small">${cl}</td></tr>`;
+  }).join("");
+  const mixRows=Object.entries(mix).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+    `<tr><td>${esc(k)}</td><td class="small">${v}</td><td><div class="bar" style="margin:0"><i style="width:${pct(v)}%"></i></div></td></tr>`).join("");
+  return `
+  <div class="cards">${stats.map(([l,v])=>`<div class="kpi"><div class="n">${v}</div><div class="l">${l}</div></div>`).join("")}</div>
+  <div class="grid2">
+    <div><div class="sect">Field coverage</div>
+      ${bars.map(([l,v])=>`<div class="small">${l} — <b>${pct(v)}%</b> (${v}/${n})</div><div class="bar"><i style="width:${pct(v)}%"></i></div>`).join("")}
+      <div class="sect">Pipeline funnel</div>
+      ${funnel.map(([st,v])=>`<div class="small">${st}: <b>${v}</b></div><div class="bar"><i style="width:${n?100*v/n:0}%"></i></div>`).join("")}
+    </div>
+    <div><div class="sect">Market mix</div>
+      <table class="cmp" style="margin-bottom:16px"><tbody>${mixRows}</tbody></table>
+      <div class="sect">Vertical exclusivity map</div>
+      <table class="cmp"><thead><tr><th>Vertical</th><th>Prospects</th><th>Claimed by (Client/Pilot)</th></tr></thead><tbody>${vertRows}</tbody></table>
+      <div class="small muted" style="margin-top:6px">Rule: one retained client per suggested vertical — before pitching a vertical, check it is still open here.</div>
+    </div>
+  </div>`;
 }
-
-function settings() {
-  return LS.get("ep_settings", { name: "", email: "", phone: "", loc: "Independent sales & marketing consultant, UAE (RAKEZ freelance permit)", offer: "" });
+/* ================= compare ================= */
+function cmpHTML(){
+  const cs=pins.map(id=>DATA.find(c=>c.company_id===id)).filter(Boolean);
+  if(!cs.length) return '<div class="warnbox">Pin companies with the ☆ star in the table to compare them side-by-side (max 5).</div>';
+  const row=(label, fn)=>`<tr><td>${label}</td>${cs.map(c=>`<td>${fn(c)}</td>`).join("")}</tr>`;
+  return `<table class="cmp"><thead><tr><th></th>${cs.map(c=>`<th><a href="#" data-open="${esc(c.company_id)}">${esc(c.company)}</a>
+    <button class="mini" data-pin="${esc(c.company_id)}" style="margin-left:6px">unpin</button></th>`).join("")}</tr></thead><tbody>
+  ${row("ID",c=>esc(c.company_id))}
+  ${row("Market",c=>esc(c.bucket||c.hq_country||""))}
+  ${row("Website",c=>c.website?`<a href="${esc(c.website)}" target="_blank">site↗</a>`:"—")}
+  ${row("Size",c=>esc(c.headcount_band||"not verified"))}
+  ${row("Services",c=>esc((c.services||[]).join(", ")))}
+  ${row("Verticals",c=>esc((c.suggested_verticals||[]).join(", ")))}
+  ${row("CEO",c=>esc(c.ceo_name||"—")+(c.ceo_linkedin?` <a href="${esc(c.ceo_linkedin)}" target="_blank">in↗</a>`:""))}
+  ${row("CXOs",c=>esc((c.cxos||[]).map(x=>x.role+" "+x.name).join("; ")||"—"))}
+  ${row("GCC check",c=>esc(c.me_presence_text||""))}
+  ${row("Certs",c=>esc((c.certifications||[]).join("; ")||"—"))}
+  ${row("Clients",c=>esc((c.named_clients||[]).join("; ")||"—"))}
+  ${row("DM emails",c=>esc((c.decision_maker_emails||[]).join("; ")||"—"))}
+  ${row("Signals",c=>esc((c.recent_signals||[]).slice(0,2).join(" | ")||"—"))}
+  ${row("Status",c=>`<span class="pill status ${statusOf(c.company_id)}">${statusOf(c.company_id)}</span>`)}
+  </tbody></table>`;
 }
-
-function genEmail(c) {
-  const s = settings();
-  const ceoName = (c.ceo_name || "").replace(/\s*\(.*?\)\s*$/, "").trim();
-  const ceoFirst = ceoName ? ceoName.split(" ")[0] : "";
-  const greet = ceoFirst ? `Hi ${ceoFirst},` : "Hi there,";
-  const svc = normServices(c).slice(0, 3).join(", ").toLowerCase();
-  const vert = normVerticals(c)[0] || "enterprises";
-  const hook = c.approach || "";
-  const subject = `${c.company} — on-ground sales representation for the UAE market`;
-  const lines = [
-    greet,
-    "",
-    `I work with IT services and consulting firms like ${c.company} that want revenue in the Gulf without opening an entity there. ${svc ? `Your ${svc} practice` : "Your practice"} is exactly what UAE ${vert.toLowerCase()} buyers are asking for right now.`,
-    "",
-    `What I offer: a fixed monthly retainer where I act as your on-ground sales and marketing presence in the UAE — building pipeline, opening doors with ${vert.toLowerCase()} decision-makers, and managing local conversations end to end. You keep delivery where it is; I generate the demand.`,
-    "",
-    hook ? `Why I think it fits: ${hook}` : "",
-    "",
-    s.offer ? `Engagement model: ${s.offer}` : "Engagement model: fixed monthly retainer, with a paid pilot market-entry brief to start so you can measure fit before committing.",
-    "",
-    `Worth a 20-minute call this week? I can walk you through current UAE demand signals for your line and what a realistic first-client scenario looks like.`,
-    "",
-    "Best regards,",
-    s.name || "[Your name]",
-    s.loc || "",
-    [s.email, s.phone].filter(Boolean).join(" · ")
-  ].filter(l => l !== null && l !== undefined);
-  return { subject, body: lines.join("\n") };
+</script>
+<script>
+/* ================= drawer ================= */
+function openDrawer(id){
+  const c=DATA.find(x=>x.company_id===id); if(!c) return;
+  const st=statusOf(id);
+  const pin=pins.includes(id);
+  const li=(u,t)=>u?`<a href="${esc(u)}" target="_blank">${t}↗</a>`:"—";
+  const cx=(c.cxos||[]).map(x=>`<div>${esc(x.role||"")} — <b>${esc(x.name||"")}</b> ${x.linkedin?`<a href="${esc(x.linkedin)}" target="_blank" class="small">in↗</a>`:"<span class='small muted'>find on LinkedIn</span>"}</div>`).join("")||'<span class="muted">None found — verify on call</span>';
+  const dm=(c.decision_maker_emails||[]).map(e=>`<span class="tag">${esc(e)}</span>`).join(" ")||'<span class="muted">None public</span>';
+  const sig=(c.recent_signals||[]).map(s=>`<div class="small">• ${esc(s)}</div>`).join("");
+  const cert=(c.certifications||[]).map(s=>`<span class="tag v">${esc(s)}</span>`).join(" ")||'<span class="muted">None found</span>';
+  const cl=(c.named_clients||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join(" ")||'<span class="muted">None published</span>';
+  const narr=c.whats_happening?`<div style="background:#f0f7ff;border-left:3px solid var(--sky);padding:9px 12px;border-radius:8px;font-size:12.8px">${esc(c.whats_happening)}</div>`:'<div class="small muted">Light row — deep research not run for this company.</div>';
+  const acts=actOf(id).map(a=>`<div class="act">${esc(a.t)} — ${esc(a.msg)}</div>`).join("")||'<span class="muted">No activity yet</span>';
+  const seq=seqOf(id).map(s=>`<div class="act">${esc(s.t)} — ${esc(s.tpl)}</div>`).join("")||'<span class="muted">No emails logged</span>';
+  document.getElementById("drawer").innerHTML=`
+  <div class="dhead"><h2>${esc(c.company)} <span class="small" style="color:#9fc3e8">${esc(c.company_id)}</span>
+      <span class="pill status ${st}" style="margin-left:8px">${st}</span></h2>
+    <button class="x" id="dclose">✕</button></div>
+  <div class="dbody">
+    <div class="sect">What's happening now</div>${narr}
+    <div class="sect">Identity & links</div>
+    <div class="kv">
+      <div class="k">Website</div><div>${c.website?`<a href="${esc(c.website)}" target="_blank">${esc(c.website)}</a>`:"—"}</div>
+      <div class="k">LinkedIn company</div><div>${li(c.linkedin_company,"page")}</div>
+      <div class="k">HQ</div><div>${esc([c.hq_city,c.hq_country].filter(Boolean).join(", ")||c.bucket||"—")}</div>
+      <div class="k">Headcount</div><div>${esc(c.headcount_band||"Not verified — confirm on call")} ${c.headcount_source_url?`<a href="${esc(c.headcount_source_url)}" target="_blank" class="small">src</a>`:""}</div>
+      <div class="k">Founded</div><div>${esc(c.founded_year||"—")}</div>
+      <div class="k">GCC check</div><div>${esc(c.me_presence_text||"")} ${c.me_evidence_url?`<a href="${esc(c.me_evidence_url)}" target="_blank" class="small">evidence</a>`:""}</div>
+    </div>
+    <div class="sect">Services & verticals</div>
+    <div class="tags">${(c.services||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
+    <div style="height:6px"></div>
+    <div class="tags">${(c.suggested_verticals||[]).map(s=>`<span class="tag v">${esc(s)}</span>`).join("")}</div>
+    <div class="sect">Decision makers</div>
+    <div class="kv">
+      <div class="k">CEO / Founder</div><div><b>${esc(c.ceo_name||"—")}</b> ${li(c.ceo_linkedin,"in")}</div>
+      <div class="k">Other CXOs</div><div>${cx}</div>
+      <div class="k">Public DM emails</div><div>${dm}</div>
+    </div>
+    <div class="sect">Deep research</div>
+    <div class="kv"><div class="k">Certifications</div><div>${cert}</div>
+      <div class="k">Named clients</div><div>${cl}</div></div>
+    <div class="sect">Recent signals</div>${sig||'<span class="muted">None</span>'}
+    <div class="sect">How to approach</div>
+    <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12.8px">${esc(c.approach||"")}</div>
+    ${(c.source_urls||[]).length?`<div class="small" style="margin-top:6px">Sources: ${(c.source_urls||[]).map(u=>`<a href="${esc(u)}" target="_blank" class="small">${esc(u.slice(0,42))}…</a>`).join(" · ")}</div>`:""}
+    <div class="sect">Pipeline & email</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+      <select id="dst">${STATUSES.map(s=>`<option ${s===st?"selected":""}>${s}</option>`).join("")}</select>
+      <button class="mini primary" id="dpin">${pin?"★ Unpin":"☆ Pin to compare"}</button>
+      <button class="mini" id="dsend">✉ Draft email</button>
+    </div>
+    <div id="emailarea"></div>
+    <div class="sect">Notes</div>
+    <textarea id="dnotes" placeholder="Notes from the call, follow-ups, gatekeeper names…">${esc(notesOf(id))}</textarea>
+    <div class="sect">Email log</div>${seq}
+    <div class="sect">Activity log</div>${acts}
+  </div>`;
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("dclose").onclick=closeDrawer;
+  document.getElementById("dst").onchange=e=>{ setStatus(id,e.target.value); applyFilters(); openDrawer(id); };
+  document.getElementById("dpin").onclick=()=>{ togglePin(id); openDrawer(id); };
+  document.getElementById("dsend").onclick=()=>emailBuilder(id);
+  document.getElementById("dnotes").oninput=e=>setNotes(id,e.target.value);
 }
-
-function openEmail(id) {
-  const c = DATA.find(x => x.company_id === id); if (!c) return;
-  CURRENT = c;
-  const { subject, body } = genEmail(c);
-  document.getElementById("eFor").textContent = `${c.company_id} · ${c.company}`;
-  document.getElementById("eSubject").value = subject;
-  document.getElementById("eBody").value = body;
-  openModal("ovEmail");
+function closeDrawer(){
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
 }
-
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
-document.querySelectorAll(".overlay").forEach(ov => ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); }));
-
-document.addEventListener("click", e => {
-  const d = e.target.closest("[data-detail]");
-  if (d) { e.preventDefault(); openDetail(d.dataset.detail); }
-  const em = e.target.closest("[data-email]");
-  if (em) { e.preventDefault(); openEmail(em.dataset.email); }
-});
-["q", "fCountry", "fSize", "fGcc", "fStatus", "fVertical", "fSignals"].forEach(id =>
-  document.getElementById(id).addEventListener("input", applyFilters));
-
-document.getElementById("dStatus").addEventListener("change", e => {
-  if (!CURRENT) return;
-  statusOverrides[CURRENT.company_id] = e.target.value;
-  LS.set("ep_status_overrides", statusOverrides);
-  renderStats(); applyFilters();
-});
-document.getElementById("dEmailBtn").addEventListener("click", () => { closeModal("ovDetail"); if (CURRENT) openEmail(CURRENT.company_id); });
-document.getElementById("dCopyJson").addEventListener("click", () => {
-  if (CURRENT) navigator.clipboard.writeText(JSON.stringify(CURRENT, null, 2)).then(() => alert("Record JSON copied"));
-});
-document.getElementById("dSite").addEventListener("click", () => { if (CURRENT && CURRENT.website) window.open(CURRENT.website, "_blank"); });
-
-document.getElementById("btnEmail").addEventListener("click", () => {
-  const s = settings();
-  document.getElementById("sName").value = s.name; document.getElementById("sEmail").value = s.email;
-  document.getElementById("sPhone").value = s.phone; document.getElementById("sLoc").value = s.loc;
-  document.getElementById("sOffer").value = s.offer;
-  openModal("ovSettings");
-});
-document.getElementById("sSave").addEventListener("click", () => {
-  LS.set("ep_settings", { name: document.getElementById("sName").value, email: document.getElementById("sEmail").value, phone: document.getElementById("sPhone").value, loc: document.getElementById("sLoc").value, offer: document.getElementById("sOffer").value });
-  closeModal("ovSettings"); alert("Saved locally");
-});
-document.getElementById("eCopy").addEventListener("click", () => {
-  const sub = document.getElementById("eSubject").value, body = document.getElementById("eBody").value;
-  navigator.clipboard.writeText(`Subject: ${sub}\n\n${body}`).then(() => alert("Email copied — paste into Gmail"));
-});
-document.getElementById("eMailto").addEventListener("click", () => {
-  const sub = document.getElementById("eSubject").value, body = document.getElementById("eBody").value;
-  window.location.href = `mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
-});
-document.getElementById("btnExport").addEventListener("click", () => {
-  const payload = JSON.stringify({ status_overrides: statusOverrides, updated: new Date().toISOString().slice(0, 10) }, null, 2);
-  const ta = document.createElement("textarea"); ta.value = payload; document.body.appendChild(ta); ta.select();
-  document.execCommand("copy"); ta.remove();
-  alert("Status changes copied as JSON — paste into data/companies.json (or send to your research partner to merge).");
-});
-document.getElementById("btnHelp").addEventListener("click", () => openModal("ovHelp"));
-document.getElementById("btnAdd").addEventListener("click", () => openModal("ovAdd"));
-document.getElementById("aGen").addEventListener("click", () => {
-  const rec = {
-    company_id: "NEW-" + Date.now().toString().slice(-6),
-    company: document.getElementById("aName").value, website: document.getElementById("aSite").value || null,
-    hq_city: (document.getElementById("aHq").value.split(",")[0] || "").trim() || null,
-    hq_country: (document.getElementById("aHq").value.split(",")[1] || "").trim() || null,
-    headcount_band: document.getElementById("aSize").value || null, headcount_source_url: null,
-    services: document.getElementById("aServices").value.split(",").map(x => x.trim()).filter(Boolean),
-    me_presence_text: "Not checked", me_evidence_url: null,
-    ceo_name: document.getElementById("aCeo").value || null, ceo_linkedin: null, cxos: [],
-    suggested_verticals: document.getElementById("aVert").value.split(",").map(x => x.trim()).filter(Boolean),
-    approach: "", signals: document.getElementById("aNotes").value ? [document.getElementById("aNotes").value] : [],
-    source_urls: [], status: "New", added_by: "Shanker", flags: ["user_added", "pending_research"]
+function togglePin(id){
+  if(pins.includes(id)) pins=pins.filter(x=>x!==id);
+  else { if(pins.length>=5){ toast("Compare holds 5 companies max"); return; } pins.push(id); }
+  save("sk2_pins",pins);
+  document.getElementById("cmpn").textContent=pins.length;
+  if(view==="table"||view==="cmp") render();
+}
+/* ================= email generator ================= */
+function hookFor(c){
+  const s=sender();
+  const fact=(c.whats_happening||"").split(/(?<=\.)\s/)[0]||"";
+  return fact;
+}
+function templates(c){
+  const s=sender();
+  const first=(c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)?c.ceo_name.split(" ")[0]:"there";
+  const vertical=(c.suggested_verticals||[])[0]||"your domain";
+  const svc=(c.services||[])[0]||"your services";
+  const hook=hookFor(c)||`your ${svc.toLowerCase()} practice`;
+  const sig=`${s.name? esc(s.name):"Shanker"}\n${esc(s.title)}\nDubai, UAE${s.phone?" · "+esc(s.phone):""}${s.email?" · "+esc(s.email):""}${s.cal?"\nBook 15 min: "+esc(s.cal):""}`;
+  return {
+    "First touch": {
+      subject:`${c.company} — UAE market entry, one idea`,
+      body:`Hi ${first},\n\n${hook?hook:"I follow "+c.company+"'s work in "+svc+"."}\n\nI'm an independent sales & marketing consultant based in Dubai (RAKEZ freelance permit). I own local business development for software firms entering the UAE — prospecting, meetings, and solution-selling on the ground — on a fixed monthly retainer, with one client per industry vertical so there's never a conflict.\n\nGiven your ${svc.toLowerCase()} strength, the UAE is buying now (sovereign cloud, national AI agenda, BFSI modernisation). Worth a 15-minute call to test fit?\n\nBest,\n${sig}`
+    },
+    "Follow-up #2": {
+      subject:`Re: ${c.company} — UAE market entry`,
+      body:`Hi ${first},\n\nQuick follow-up on my note about UAE demand for ${svc.toLowerCase()}.\n\nOne recent datapoint on your side: ${((c.recent_signals||[])[0]||"your current expansion plans").toString().slice(0,140)}.\n\nIf timing is tight this quarter, even a 15-minute call would help me map whether a Dubai pipeline owner moves your win rate.\n\nBest,\n${sig}`
+    },
+    "Vertical-specific": {
+      subject:`${vertical} in the UAE — exclusivity offer for ${c.company}`,
+      body:`Hi ${first},\n\nI work with exactly one client per industry vertical in the UAE. Your ${vertical.toLowerCase()} focus is currently open on my desk — meaning full exclusivity for ${c.company} if we partner.\n\nThe model: fixed monthly retainer, on-ground Dubai presence, I prospect and run solution-selling meetings locally while your team delivers.\n\nCan I show you the ${vertical.toLowerCase()} opportunity map for the UAE in 15 minutes?\n\nBest,\n${sig}`
+    }
   };
-  document.getElementById("aOut").value = JSON.stringify(rec, null, 2);
+}
+function emailBuilder(id){
+  const c=DATA.find(x=>x.company_id===id);
+  const t=templates(c); const names=Object.keys(t);
+  document.getElementById("emailarea").innerHTML=`
+    <div class="emailbox">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px">
+        <select id="etpl">${names.map(n=>`<option>${n}</option>`).join("")}</select>
+        <button class="mini primary" id="ecopy">Copy</button>
+        <a class="mini" id="emailhref" target="_blank" style="display:inline-block">Open in mail</a>
+      </div>
+      <div class="subj" id="esubj"></div>
+      <pre class="body" id="ebody"></pre>
+      <div class="small muted">Personalise before sending. Sender details: <a href="#" id="esender">edit</a></div>
+    </div>`;
+  const fill=()=>{
+    const t0=t[document.getElementById("etpl").value];
+    document.getElementById("esubj").textContent=t0.subject;
+    document.getElementById("ebody").textContent=t0.body;
+    const s=sender();
+    document.getElementById("emailhref").href=`mailto:${c.decision_maker_emails&&c.decision_maker_emails[0]?c.decision_maker_emails[0]:""}?subject=${encodeURIComponent(t0.subject)}&body=${encodeURIComponent(t0.body)}`;
+  };
+  document.getElementById("etpl").onchange=fill; fill();
+  document.getElementById("ecopy").onclick=()=>{
+    const b=document.getElementById("ebody").textContent;
+    navigator.clipboard.writeText(b).then(()=>{ logSeq(id, document.getElementById("etpl").value); toast("Email copied & logged"); }).catch(()=>toast("Copy failed — select manually"));
+  };
+  document.getElementById("esender").onclick=e=>{ e.preventDefault(); senderModal(id); };
+}
+function senderModal(backId){
+  const s=sender();
+  document.getElementById("mbox").innerHTML=`
+    <button class="helpx" id="mx">✕</button>
+    <h2>Email sender settings</h2>
+    <div class="kv" style="grid-template-columns:150px 1fr">
+      <div class="k">Your name</div><div><input id="s-name" type="text" value="${esc(s.name)}"></div>
+      <div class="k">Email</div><div><input id="s-email" type="email" value="${esc(s.email)}"></div>
+      <div class="k">Title</div><div><input id="s-title" type="text" value="${esc(s.title)}"></div>
+      <div class="k">Phone</div><div><input id="s-phone" type="text" value="${esc(s.phone)}"></div>
+      <div class="k">Calendar link</div><div><input id="s-cal" type="text" value="${esc(s.cal)}" placeholder="calendly.com/…"></div>
+    </div>
+    <div style="margin-top:12px"><button class="mini primary" id="s-save">Save</button></div>`;
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("mx").onclick=()=>document.getElementById("modal").classList.remove("open");
+  document.getElementById("s-save").onclick=()=>{
+    save(LSK.sender,{
+      name:document.getElementById("s-name").value, email:document.getElementById("s-email").value,
+      title:document.getElementById("s-title").value, phone:document.getElementById("s-phone").value,
+      cal:document.getElementById("s-cal").value
+    });
+    document.getElementById("modal").classList.remove("open");
+    toast("Sender saved"); if(backId) emailBuilder(backId);
+  };
+}
+/* ================= add company ================= */
+function addModal(){
+  const maxId=DATA.reduce((m,c)=>{ const n=parseInt((c.company_id||"").replace("B",""),10); return isNaN(n)?m:Math.max(m,n); },0);
+  document.getElementById("mbox").innerHTML=`
+    <button class="helpx" id="mx">✕</button>
+    <h2>Add a company (JSON row)</h2>
+    <div class="kv" style="grid-template-columns:150px 1fr">
+      <div class="k">Company ID</div><div><input id="a-id" type="text" value="B${String(maxId+1).padStart(4,"0")}"></div>
+      <div class="k">Company</div><div><input id="a-name" type="text"></div>
+      <div class="k">Website</div><div><input id="a-web" type="text"></div>
+      <div class="k">Market</div><div><input id="a-mkt" type="text" placeholder="India / Poland / UK …"></div>
+      <div class="k">Headcount</div><div><input id="a-hc" type="text" placeholder="150–250 (source URL)"></div>
+      <div class="k">Services</div><div><input id="a-svc" type="text" placeholder="comma-separated"></div>
+      <div class="k">Verticals</div><div><input id="a-vert" type="text" placeholder="BFSI, Healthcare …"></div>
+      <div class="k">Source URL</div><div><input id="a-src" type="text"></div>
+    </div>
+    <div class="small muted" style="margin:8px 0">Generate, then paste into <b>data/companies.json</b> via GitHub web editor — the workbook is regenerated from it.</div>
+    <pre class="body" id="a-out" style="max-height:220px"></pre>
+    <button class="mini primary" id="a-copy">Copy JSON</button>`;
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("mx").onclick=()=>document.getElementById("modal").classList.remove("open");
+  const gen=()=>{
+    const o={
+      company_id:document.getElementById("a-id").value, company:document.getElementById("a-name").value,
+      website:document.getElementById("a-web").value||null, hq_city:null,
+      hq_country:document.getElementById("a-mkt").value||null,
+      headcount_band:document.getElementById("a-hc").value||null, headcount_source_url:null,
+      services:document.getElementById("a-svc").value?document.getElementById("a-svc").value.split(",").map(x=>x.trim()):[],
+      me_presence_text:"Not checked", me_evidence_url:null, ceo_name:"CEO/Founder — confirm via LinkedIn",
+      ceo_linkedin:null, cxos:[], suggested_verticals:document.getElementById("a-vert").value?document.getElementById("a-vert").value.split(",").map(x=>x.trim()):[],
+      approach:"", certifications:[], named_clients:[], recent_signals:["Not researched (light row)"],
+      whats_happening:null, linkedin_company:null, decision_maker_emails:[],
+      signals:[], source_urls:[document.getElementById("a-src").value||"https://"+(document.getElementById("a-web").value||"")].filter(Boolean),
+      status:"New", flags:["manual_add"]
+    };
+    document.getElementById("a-out").textContent=JSON.stringify(o,null,1);
+  };
+  ["a-id","a-name","a-web","a-mkt","a-hc","a-svc","a-vert","a-src"].forEach(x=>document.getElementById(x).oninput=gen);
+  gen();
+  document.getElementById("a-copy").onclick=()=>navigator.clipboard.writeText(document.getElementById("a-out").textContent).then(()=>toast("JSON copied")).catch(()=>toast("Copy failed"));
+}
+/* ================= export / import ================= */
+function doExport(){
+  const out={exported_at:new Date().toISOString(),
+    status:load(LSK.status,{}), notes:load(LSK.notes,{}), activity:load(LSK.act,{}),
+    sequences:load(LSK.seq,{}), views:load(LSK.views,{}), sender:sender(), pins};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+  a.download="expansion_desk_local_state.json"; a.click();
+}
+document.getElementById("importFile").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const o=JSON.parse(r.result);
+      if(o.status) save(LSK.status,o.status);
+      if(o.notes) save(LSK.notes,o.notes);
+      if(o.activity) save(LSK.act,o.activity);
+      if(o.sequences) save(LSK.seq,o.sequences);
+      if(o.views) save(LSK.views,o.views);
+      if(o.sender) save(LSK.sender,o.sender);
+      if(o.pins) { pins=o.pins; save("sk2_pins",pins); }
+      toast("Local state imported"); applyFilters();
+    }catch(err){ toast("Invalid file"); }
+  };
+  r.readAsText(f);
 });
-document.getElementById("aCopy").addEventListener("click", () => {
-  navigator.clipboard.writeText(document.getElementById("aOut").value).then(() => alert("JSON copied — paste into data/companies.json on GitHub before the final ]"));
+/* ================= help ================= */
+function helpModal(){
+  document.getElementById("mbox").innerHTML=`
+    <button class="helpx" id="mx">✕</button>
+    <h2>How to use the Expansion Desk</h2>
+    <div class="small" style="line-height:1.7">
+      <b>Table</b> — dense prospect grid. Click a company for the full dossier: what's happening now, decision makers + LinkedIn,
+      certifications, named clients, recent signals, and the approach plan.<br><br>
+      <b>Pipeline</b> — drag cards New → Contacted → Replied → Pilot → Client. Disqualified rows stay flagged (GCC office rule).<br><br>
+      <b>Email</b> — three templates (first touch, follow-up, vertical-specific) auto-filled with research facts. Copy pastes to clipboard and logs the send. Set your signature once in sender settings.<br><br>
+      <b>Compare</b> — pin up to 5 companies (☆) to choose the per-vertical client side-by-side.<br><br>
+      <b>Saved views</b> — store any filter combination (e.g. "India cyber, no GCC, CEO named") as a one-click view.<br><br>
+      <b>Dashboard</b> — coverage stats, pipeline funnel, market mix, and the vertical-exclusivity map: one retained client per vertical.<br><br>
+      <b>Rules</b> — GCC office found ⇒ Disqualified (kept for reference). Size bands marked "not verified" need a confirm call.
+      Notes/status/email logs live in your browser; Export/Import moves them between machines.
+    </div>`;
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("mx").onclick=()=>document.getElementById("modal").classList.remove("open");
+}
+/* ================= global bindings ================= */
+document.getElementById("main").addEventListener("click", e=>{
+  const open=e.target.closest("[data-open]");
+  if(open){ e.preventDefault(); openDrawer(open.dataset.open); return; }
+  const pin=e.target.closest("[data-pin]");
+  if(pin){ togglePin(pin.dataset.pin); return; }
+  const em=e.target.closest("[data-email]");
+  if(em){ openDrawer(em.dataset.email); emailBuilder(em.dataset.email); return; }
 });
-
-fetch("data/companies.json").then(r => r.json()).then(data => {
-  DATA = Array.isArray(data) ? data : data.companies || [];
-  fillSelect("fCountry", DATA.map(c => c.hq_country));
-  fillSelect("fSize", DATA.map(c => c.headcount_band));
-  fillSelect("fVertical", DATA.flatMap(c => normVerticals(c)));
-  renderStats();
-  applyFilters();
-}).catch(() => {
-  document.getElementById("count").textContent = "Could not load data/companies.json — check the file exists in the repo.";
+document.getElementById("overlay").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{
+  if(e.target.id==="modal") document.getElementById("modal").classList.remove("open");
 });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeDrawer(); document.getElementById("modal").classList.remove("open"); }});
+["v-table","v-kanban","v-dash","v-cmp"].forEach((id,i)=>{
+  document.getElementById(id).addEventListener("click", ()=>{
+    view=["table","kanban","dash","cmp"][i];
+    ["v-table","v-kanban","v-dash","v-cmp"].forEach(x=>document.getElementById(x).classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    render();
+  });
+});
+document.getElementById("btnAdd").addEventListener("click", addModal);
+document.getElementById("btnExport").addEventListener("click", doExport);
+document.getElementById("btnImport").addEventListener("click", ()=>document.getElementById("importFile").click());
+document.getElementById("btnHelp").addEventListener("click", helpModal);
+document.getElementById("cmpn").textContent=pins.length;
+bindFilters(); bindViews();
+boot();
 </script>
 </body>
 </html>
