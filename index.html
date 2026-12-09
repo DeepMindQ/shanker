@@ -111,7 +111,7 @@
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 18px;border-radius:10px;font-size:12.5px;display:none;z-index:99}
   .helpx{float:right;background:none;border:none;font-size:19px;cursor:pointer;color:var(--muted)}
   .warnbox{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:10px 14px;border-radius:10px;margin:10px 0}
-.research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.research-link{display:inline-block;padding:8px;margin:3px 0}.screen-country{padding:10px 0;border-bottom:1px solid var(--line)}.screen-country input,.screen-country select{width:100%;margin-top:5px}.screen-country .mini{margin-right:5px}#sc-list{max-height:340px;overflow:auto}.candidate-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:5px}.candidate-row button{text-align:left}#sc-list button{margin:3px}.drawer{right:-100vw}.dbody{overflow-wrap:anywhere}@media(max-width:700px){header{padding:12px;gap:8px}#search{min-width:0;flex-basis:100%}.viewbtns{flex-wrap:wrap}.filterbar{position:static;padding:8px}.wrap{padding:8px}.drawer{width:100vw}.dbody{padding:12px}.kv{grid-template-columns:105px minmax(0,1fr)}th{position:static}.modal{padding:12px}.mbox{padding:14px}.viewsel{margin-left:0;flex-wrap:wrap}}</style>
+</style>
 </head>
 <body>
 <header>
@@ -126,7 +126,7 @@
     <button id="v-dash">Dashboard</button>
     <button id="v-cmp">Compare (<span id="cmpn">0</span>)</button>
   </div>
-  <button class="primary" id="btnScreen">Candidate research</button><button id="btnAdd">+ Candidate</button>
+  <button class="primary" id="btnAdd">+ Add company</button>
   <button id="btnExport">Export</button>
   <button id="btnImport">Import</button>
   <button id="btnHelp">?</button>
@@ -190,41 +190,20 @@ function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 function esc(s){ return (s==null?"":String(s)).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2200); }
 function statusOf(id){ const m=load(LSK.status,{}); return m[id] || (DATA.find(c=>c.company_id===id)||{}).status || "New"; }
-function setStatus(id, st){ const m=load(LSK.status,{}); m[id]=st; save(LSK.status,m); logAct(id, "status → "+st); if(st==="Disqualified"){ save(LSK.disqhide,true); refreshEligible(); closeDrawer(); } }
+function setStatus(id, st){ const m=load(LSK.status,{}); m[id]=st; save(LSK.status,m); logAct(id, "status → "+st); if(st==="Disqualified") save(LSK.disqhide,true); }
 function notesOf(id){ return load(LSK.notes,{})[id]||""; }
 function setNotes(id, t){ const m=load(LSK.notes,{}); m[id]=t; save(LSK.notes,m); }
 function actOf(id){ return (load(LSK.act,{}))[id]||[]; }
 function logAct(id, msg){ const m=load(LSK.act,{}); const arr=m[id]||[]; arr.unshift({t:new Date().toLocaleString(),msg}); m[id]=arr.slice(0,80); save(LSK.act,m); }
 function seqOf(id){ return (load(LSK.seq,{}))[id]||[]; }
-function logSeq(id, tpl){ const m=load(LSK.seq,{}); const arr=m[id]||[]; arr.unshift({t:new Date().toLocaleDateString(),tpl}); m[id]=arr.slice(0,30); save(LSK.seq,m); logAct(id,"email draft copied: "+tpl); }
+function logSeq(id, tpl){ const m=load(LSK.seq,{}); const arr=m[id]||[]; arr.unshift({t:new Date().toLocaleDateString(),tpl}); m[id]=arr.slice(0,30); save(LSK.seq,m); logAct(id,"email sent: "+tpl); }
 function sender(){ return load(LSK.sender,{name:"",email:"",title:"Independent Sales & Marketing Consultant (UAE)",phone:"",cal:""}); }
-
-
-const GCC_KEY="sk3_screening", GCC=["UAE Dubai Abu Dhabi","Saudi Arabia Riyadh","Qatar Doha","Oman Muscat","Kuwait","Bahrain"];
-let RAW=[];
-function eligible(c){const x=load(GCC_KEY,{})[c.company_id]||c.gcc_screening||{};return c.status!=="Disqualified"&&load(LSK.status,{})[c.company_id]!=="Disqualified"&&!/disqualif/i.test(c.me_presence_text||"")&&x.business===true&&x.delivery===true&&/^https?:\/\//i.test(x.business_source||"")&&x.size===true&&x.signal===true&&GCC.every(k=>x[k]&&x[k].result==="clear"&&/^https?:\/\//i.test(x[k].source||""));}
-function refreshEligible(){DATA=RAW.filter(eligible);pins=pins.filter(id=>DATA.some(c=>c.company_id===id));document.getElementById("cmpn").textContent=pins.length;}
-function researchLink(c,q,label){return '<a class="mini research-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent('"'+c.company+'" '+q)+'">'+esc(label)+' ↗</a>';}
-function screeningDesk(){
- const m=document.getElementById("mbox");
- m.innerHTML='<button class="helpx" id="mx">✕</button><h2>Candidate research — not qualified clients</h2><p>Only screened greenfield prospects enter the studio. No public footprint found is not proof of absence. Screening stays in this browser.</p><input id="sc-search" type="text" placeholder="Search withheld candidates" style="width:100%"><div id="sc-list"></div><div id="sc-detail"></div>';
- document.getElementById("modal").classList.add("open");document.getElementById("mx").onclick=()=>document.getElementById("modal").classList.remove("open");
- const list=()=>{const q=document.getElementById("sc-search").value.toLowerCase();const a=RAW.filter(c=>!eligible(c)&&String(c.company).toLowerCase().includes(q));document.getElementById("sc-list").innerHTML='<p>'+a.length+' withheld · all matching candidates shown</p>'+a.map(c=>'<div class="candidate-row"><button class="mini" data-screen="'+esc(c.company_id)+'">'+esc(c.company)+'</button><span>'+esc(c.hq_country||c.bucket||"") +' · '+esc(c.headcount_band||"Size unknown")+'</span><span class="muted">Unqualified</span></div>').join("");};
- document.getElementById("sc-search").oninput=list;document.getElementById("sc-list").onclick=e=>{const b=e.target.closest("[data-screen]");if(b)screenCompany(b.dataset.screen);};list();
-}
-function screenCompany(id){
- const c=RAW.find(v=>v.company_id===id);if(!c)return;
- const x=load(GCC_KEY,{})[id]||c.gcc_screening||{};
- document.getElementById("sc-detail").innerHTML='<h3>'+esc(c.company)+'</h3><p>'+esc(c.me_presence_text||"No prior check")+'</p>'+researchLink(c,"IT consulting custom software development fixed price time and material engagement model","Business & delivery")+researchLink(c,"international expansion trade delegation","Expansion intent")+["business","delivery","size","signal"].map((k,i)=>'<p><label><input type="checkbox" id="sc-'+k+'" '+(x[k]?"checked":"")+'> '+["Pure-play IT services / consulting (not a product or SaaS vendor)","Fixed-price or T&M delivery model verified","50–300 employees verified","Credible expansion signal verified"][i]+'</label></p>').join("")+'<input id="sc-business-source" type="text" placeholder="Official services / engagement model evidence URL" style="width:100%" value="'+esc(x.business_source||"")+'">'+GCC.map((k,i)=>{const v=x[k]||{};return '<div class="screen-country"><b>'+esc(k)+'</b><div>'+researchLink(c,k+" office subsidiary employees","Offices")+researchLink(c,k+" customer client project contract","Customers")+researchLink(c,k+" partner reseller distributor representative","Partners")+'</div><select id="sc-r'+i+'"><option value="">Unknown / incomplete</option><option value="clear" '+(v.result==="clear"?"selected":"")+'>All checks complete — none found</option><option value="found" '+(v.result==="found"?"selected":"")+'>Commercial footprint found</option></select><input type="text" id="sc-u'+i+'" placeholder="Evidence URL" value="'+esc(v.source||"")+'"></div>';}).join("")+'<p><button class="mini primary" id="sc-save">Save screening</button></p>';
- document.getElementById("sc-save").onclick=()=>{const y={checked_at:new Date().toISOString()};["business","delivery","size","signal"].forEach(k=>y[k]=document.getElementById("sc-"+k).checked);y.business_source=document.getElementById("sc-business-source").value.trim();GCC.forEach((k,i)=>y[k]={result:document.getElementById("sc-r"+i).value,source:document.getElementById("sc-u"+i).value.trim()});const all=load(GCC_KEY,{});all[id]=y;save(GCC_KEY,all);refreshEligible();applyFilters();toast(eligible(c)?"Eligible prospect admitted":"Candidate remains withheld");screeningDesk();};
-}
-function researchPanel(c){return '<div class="sect">One-click research</div><div class="research-grid">'+[["CEO & founder","CEO founder managing director"],["Growth leadership","chief growth officer international sales head"],["Expansion news","international expansion funding news"],["Partnership programme","channel partner programme"],["Public contact","official contact email"],["Customer references","case studies clients"],["Hiring signals","international sales hiring"],["GCC footprint","Dubai Saudi Qatar Oman Kuwait Bahrain customer partner office"]].map(q=>researchLink(c,q[1],q[0])).join("")+'</div>';}
 
 /* ================= data load ================= */
 async function boot(){
   try{
     const r = await fetch("data/companies.json", {cache:"no-store"});
-    RAW = await r.json(); refreshEligible();
+    DATA = await r.json();
   }catch(e){
     document.getElementById("main").innerHTML =
       '<div class="warnbox">Could not load <b>data/companies.json</b>. ' +
@@ -324,7 +303,7 @@ function applyFilters(){
   });
   const el=document.getElementById("hdrsub");
   const tot=DATA.length, dp=DATA.filter(c=>c.whats_happening).length;
-  el.textContent=`${filtered.length} of ${tot} eligible prospects · ${RAW.length-tot} withheld`;
+  el.textContent=`Showing ${filtered.length} of ${tot} companies · ${dp} deep-researched`;
   render();
 }
 
@@ -354,11 +333,11 @@ function bindViews(){
 /* ================= render router ================= */
 function render(){
   const m=document.getElementById("main");
-  if(view==="table") m.innerHTML=filtered.length?tableHTML():'<div class="warnbox">No qualified clients yet. Your existing research is preserved in the Candidate research workspace. <button class="mini primary" id="emptyScreen">Open candidate list</button></div>';
+  if(view==="table") m.innerHTML=tableHTML();
   if(view==="kanban") { m.innerHTML='<div class="kanban" id="kb"></div>'; kanbanHTML(); }
   if(view==="dash") { m.innerHTML=dashHTML(); }
   if(view==="cmp") { m.innerHTML=cmpHTML(); }
-  if(view==="kanban") bindDnD(); const empty=document.getElementById("emptyScreen");if(empty)empty.onclick=screeningDesk;
+  if(view==="kanban") bindDnD();
 }
 function tableHTML(){
   const rows=filtered.map(c=>{
@@ -506,7 +485,7 @@ function openDrawer(id){
       <span class="pill status ${st}" style="margin-left:8px">${st}</span></h2>
     <button class="x" id="dclose">✕</button></div>
   <div class="dbody">
-    ${researchPanel(c)}<div class="sect">What's happening now</div>${narr}
+    <div class="sect">What's happening now</div>${narr}
     <div class="sect">Identity & links</div>
     <div class="kv">
       <div class="k">Website</div><div>${c.website?`<a href="${esc(c.website)}" target="_blank">${esc(c.website)}</a>`:"—"}</div>
@@ -647,7 +626,7 @@ function senderModal(backId){
 }
 /* ================= add company ================= */
 function addModal(){
-  const maxId=RAW.reduce((m,c)=>{ const n=parseInt((c.company_id||"").replace("B",""),10); return isNaN(n)?m:Math.max(m,n); },0);
+  const maxId=DATA.reduce((m,c)=>{ const n=parseInt((c.company_id||"").replace("B",""),10); return isNaN(n)?m:Math.max(m,n); },0);
   document.getElementById("mbox").innerHTML=`
     <button class="helpx" id="mx">✕</button>
     <h2>Add a company (JSON row)</h2>
@@ -689,7 +668,7 @@ function addModal(){
 /* ================= export / import ================= */
 function doExport(){
   const out={exported_at:new Date().toISOString(),
-    screening:load(GCC_KEY,{}), status:load(LSK.status,{}), notes:load(LSK.notes,{}), activity:load(LSK.act,{}),
+    status:load(LSK.status,{}), notes:load(LSK.notes,{}), activity:load(LSK.act,{}),
     sequences:load(LSK.seq,{}), views:load(LSK.views,{}), sender:sender(), pins};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
@@ -701,7 +680,6 @@ document.getElementById("importFile").addEventListener("change", e=>{
   r.onload=()=>{
     try{
       const o=JSON.parse(r.result);
-      if(o.screening) save(GCC_KEY,o.screening);
       if(o.status) save(LSK.status,o.status);
       if(o.notes) save(LSK.notes,o.notes);
       if(o.activity) save(LSK.act,o.activity);
@@ -709,7 +687,7 @@ document.getElementById("importFile").addEventListener("change", e=>{
       if(o.views) save(LSK.views,o.views);
       if(o.sender) save(LSK.sender,o.sender);
       if(o.pins) { pins=o.pins; save("sk2_pins",pins); }
-      refreshEligible(); toast("Local state imported"); applyFilters();
+      toast("Local state imported"); applyFilters();
     }catch(err){ toast("Invalid file"); }
   };
   r.readAsText(f);
@@ -723,11 +701,11 @@ function helpModal(){
       <b>Table</b> — dense prospect grid. Click a company for the full dossier: what's happening now, decision makers + LinkedIn,
       certifications, named clients, recent signals, and the approach plan.<br><br>
       <b>Pipeline</b> — drag cards New → Contacted → Replied → Pilot → Client. Disqualified rows stay flagged (GCC office rule).<br><br>
-      <b>Email</b> — three templates (first touch, follow-up, vertical-specific) auto-filled with research facts. Copy logs draft preparation, not sending. Set your signature once in sender settings.<br><br>
+      <b>Email</b> — three templates (first touch, follow-up, vertical-specific) auto-filled with research facts. Copy pastes to clipboard and logs the send. Set your signature once in sender settings.<br><br>
       <b>Compare</b> — pin up to 5 companies (☆) to choose the per-vertical client side-by-side.<br><br>
       <b>Saved views</b> — store any filter combination (e.g. "India cyber, no GCC, CEO named") as a one-click view.<br><br>
       <b>Dashboard</b> — coverage stats, pipeline funnel, market mix, and the vertical-exclusivity map: one retained client per vertical.<br><br>
-      <b>Rules</b> — Only screened greenfield prospects enter the studio. Size bands marked "not verified" need a confirm call.
+      <b>Rules</b> — GCC office found ⇒ Disqualified (kept for reference). Size bands marked "not verified" need a confirm call.
       Notes/status/email logs live in your browser; Export/Import moves them between machines.
     </div>`;
   document.getElementById("modal").classList.add("open");
@@ -755,7 +733,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeDrawer(); d
     render();
   });
 });
-document.getElementById("btnScreen").addEventListener("click",screeningDesk);
 document.getElementById("btnAdd").addEventListener("click", addModal);
 document.getElementById("btnExport").addEventListener("click", doExport);
 document.getElementById("btnImport").addEventListener("click", ()=>document.getElementById("importFile").click());
