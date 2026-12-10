@@ -31,6 +31,13 @@
   .chip b{color:var(--navy)}
   .fchip{background:#eef4fb;border:1px solid var(--line);border-radius:14px;padding:4px 11px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
   .fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .sigbadge{display:inline-block;border-radius:4px;padding:1px 6px;font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .t-Funding{background:#e5f6ec;color:#0f7a3d}.t-Financial{background:#e0f2e9;color:#0d5c34}
+  .t-Expansion{background:#e8f1fd;color:#1a5fb4}.t-Partnership{background:#f0e9fd;color:#6b3fb0}
+  .t-Award{background:#fdf3dd;color:#9a6b00}.t-Product{background:#e2f5f5;color:#0d7377}
+  .t-Hiring{background:#fdeada;color:#b05b00}.t-Event{background:#e4ecf7;color:#0A2540}
+  .t-News{background:#eef1f4;color:#4a5b6e}.t-ESG{background:#eaf6e6;color:#3d6b1f}.t-Signal{background:#f0f0f0;color:#666}
+  .hookbox{background:#fffbe8;border:1px dashed #d9c36a;border-left:3px solid #d9a900;padding:9px 12px;border-radius:8px;font-size:12.8px;margin-top:8px;color:#5c4a00}
   .viewsel{display:flex;gap:6px;align-items:center;margin-left:auto}
   .wrap{padding:12px 20px 70px;overflow-x:auto}
   table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -151,9 +158,15 @@
   </select>
   <span class="fchip" data-flag="news_found" title="Recent news found">News</span>
   <span class="fchip" data-flag="certified" title="Certifications found">Certified</span>
-  <span class="fchip" data-flag="has_email" title="Public decision-maker email">DM email</span>
+  <span class="fchip" data-flag="has_email" title="Public decision-maker or generic email">Email</span>
   <span class="fchip" data-flag="has_li" title="LinkedIn found">LinkedIn</span>
-  <span class="fchip" data-flag="deep" title="Deep-researched rows">Deep 300</span>
+  <span class="fchip" data-flag="deep" title="Deep-scanned rows">Deep scan</span>
+  <span class="fchip" data-flag="sig:Funding" title="Has a funding signal">Funding</span>
+  <span class="fchip" data-flag="sig:Expansion" title="Has an expansion signal">Expansion</span>
+  <span class="fchip" data-flag="sig:Partnership" title="Has a partnership signal">Partnership</span>
+  <span class="fchip" data-flag="sig:Hiring" title="Has a hiring signal">Hiring</span>
+  <span class="fchip" data-flag="sig:Award" title="Has an award signal">Award</span>
+  <span class="fchip" data-flag="sig:Event" title="Has an event/GITEX signal">Event</span>
   <div class="viewsel">
     <select id="savedViews"><option value="">Saved views…</option></select>
     <button class="mini" id="btnSaveView">Save view</button>
@@ -188,6 +201,9 @@ const LSK = {
 function load(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return (s==null?"":String(s)).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function sigText(s){ return typeof s==="string" ? s : (s&&s.text)||""; }
+function sigType(s){ return typeof s==="string" ? "Signal" : (s&&s.type)||"Signal"; }
+function sigTypes(c){ return [...new Set((c.recent_signals||[]).map(sigType))]; }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2200); }
 function statusOf(id){ const m=load(LSK.status,{}); return m[id] || (DATA.find(c=>c.company_id===id)||{}).status || "New"; }
 function setStatus(id, st){ const m=load(LSK.status,{}); m[id]=st; save(LSK.status,m); logAct(id, "status → "+st); if(st==="Disqualified") save(LSK.disqhide,true); }
@@ -212,7 +228,8 @@ async function boot(){
   }
   document.getElementById("hdrsub").textContent =
     DATA.length + " companies · " +
-    DATA.filter(c=>c.whats_happening).length + " deep-researched · " +
+    DATA.filter(c=>(c.recent_signals||[]).length>=3).length + " with 3+ signals · " +
+    DATA.filter(c=>c.deep_scanned).length + " deep-scanned · " +
     DATA.filter(c=>/disqualify/i.test(c.me_presence_text||"")).length + " disqualified (GCC office)";
   buildFilterOptions(); applyFilters(); render();
 }
@@ -282,15 +299,16 @@ function applyFilters(){
     if(f.gcc==="disq" && st!=="Disqualified" && !/disqualify/i.test(c.me_presence_text||"")) return false;
     if(f.gcc==="clear" && (/disqualify/i.test(c.me_presence_text||"") || !/^none found/i.test(c.me_presence_text||""))) return false;
     if(f.gcc==="unchecked" && !/^not checked/i.test(c.me_presence_text||"")) return false;
-    if(f.size==="verified" && !c.headcount_band) return false;
-    if(f.size==="unverified" && c.headcount_band) return false;
+    if(f.size==="verified" && !(c.headcount_band && !/not verified/i.test(c.headcount_band))) return false;
+    if(f.size==="unverified" && (c.headcount_band && !/not verified/i.test(c.headcount_band))) return false;
     if(f.size==="100-200" && !(c.headcount_band&&/^(1\d\d|[1-9]?\d|200)\b|^[1-9]?\d\s*[–-]\s*\d|1[0-9]\d\s*[–-]/.test(c.headcount_band))) return false;
     if(f.size==="201-500" && !(c.headcount_band&&/2\d\d|3\d\d|4\d\d|500/.test(c.headcount_band))) return false;
     for(const fl of f.flags){
-      if(fl==="deep" && !c.whats_happening) return false;
-      if(fl==="news_found" && !(c.flags||[]).includes("news_found")) return false;
-      if(fl==="certified" && !(c.flags||[]).includes("certified")) return false;
-      if(fl==="has_email" && !(c.decision_maker_emails||[]).length) return false;
+      if(fl==="deep" && !c.deep_scanned && !c.whats_happening) return false;
+      if(fl.startsWith("sig:") && !(c.recent_signals||[]).some(s=>sigType(s)===fl.slice(4))) return false;
+      if(fl==="news_found" && !( (c.flags||[]).includes("news_found") || (c.recent_signals||[]).some(s=>sigType(s)==="News") )) return false;
+      if(fl==="certified" && !(c.flags||[]).includes("certified") && !(c.certifications||[]).length) return false;
+      if(fl==="has_email" && !(c.decision_maker_emails||[]).length && !(c.generic_emails||[]).length) return false;
       if(fl==="has_li" && !(c.linkedin_company||c.ceo_linkedin||(c.cxos||[]).some(x=>x.linkedin))) return false;
     }
     if(f.q){
@@ -302,8 +320,8 @@ function applyFilters(){
     return true;
   });
   const el=document.getElementById("hdrsub");
-  const tot=DATA.length, dp=DATA.filter(c=>c.whats_happening).length;
-  el.textContent=`Showing ${filtered.length} of ${tot} companies · ${dp} deep-researched`;
+  const tot=DATA.length, sg=DATA.filter(c=>(c.recent_signals||[]).length>=3).length;
+  el.textContent=`Showing ${filtered.length} of ${tot} companies · ${sg} with 3+ signals`;
   render();
 }
 
@@ -349,14 +367,17 @@ function tableHTML(){
     const ceo=c.ceo_name||"—";
     const ceoLink=c.ceo_linkedin?` <a href="${esc(c.ceo_linkedin)}" target="_blank" class="small">in↗</a>`:"";
     const li=c.linkedin_company?`<a href="${esc(c.linkedin_company)}" target="_blank" title="Company LinkedIn" class="small">in-co↗</a>`:"";
+    const stypes=sigTypes(c), scount=(c.recent_signals||[]).length;
+    const sigcell=scount?`<b>${scount}</b> `+stypes.slice(0,3).map(t=>`<span class="sigbadge t-${t}" title="${esc(t)} signal">${t.slice(0,4)}</span>`).join(""):"<span class=\"muted\">—</span>";
     return `<tr>
       <td class="small muted">${esc(c.company_id)}</td>
       <td class="name-cell"><a href="#" data-open="${esc(c.company_id)}">${esc(c.company)}</a>
         ${c.website?`<a href="${esc(c.website)}" target="_blank" title="${esc(c.website)}" class="small">↗</a>`:""} ${li}
-        ${c.whats_happening?'<span class="pill deep">deep</span>':""}</td>
+        ${c.deep_scanned?'<span class="pill deep">deep</span>':""}</td>
       <td class="small">${esc(c.hq_city||c.hq_country||c.bucket||"")}</td>
       <td class="small">${esc(c.headcount_band||'<span class="muted">not verified</span>')}</td>
       <td class="small">${esc((c.services||[]).slice(0,2).join(", "))}</td>
+      <td class="small">${sigcell}</td>
       <td class="small">${esc((c.suggested_verticals||[]).join(", "))}</td>
       <td>${gcc}</td>
       <td class="small">${esc(ceo)}${ceoLink}</td>
@@ -366,7 +387,7 @@ function tableHTML(){
     </tr>`;
   }).join("");
   return `<table><thead><tr>
-    <th>ID</th><th>Company</th><th>Market</th><th>Size</th><th>Services</th><th>Verticals</th>
+    <th>ID</th><th>Company</th><th>Market</th><th>Size</th><th>Services</th><th>Signals</th><th>Verticals</th>
     <th>GCC check</th><th>CEO</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 /* ================= kanban ================= */
@@ -403,16 +424,22 @@ function dashHTML(){
   const pct=x=>n?Math.round(100*x/n):0;
   const cnt=k=>DATA.filter(k).length;
   const stats=[
-    ["Companies",n],["Deep-researched",cnt(c=>c.whats_happening)],
-    ["Size verified",cnt(c=>c.headcount_band)],["CEO named",cnt(c=>c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)],
+    ["Companies",n],["Deep-scanned",cnt(c=>c.deep_scanned)],
+    ["3+ signals",cnt(c=>(c.recent_signals||[]).length>=3)],
+    ["Size verified",cnt(c=>c.headcount_band && !/not verified/i.test(c.headcount_band))],["CEO named",cnt(c=>c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)],
     ["LinkedIn found",cnt(c=>c.linkedin_company||c.ceo_linkedin||(c.cxos||[]).some(x=>x.linkedin))],
-    ["DM emails",cnt(c=>(c.decision_maker_emails||[]).length)],
-    ["News found",cnt(c=>(c.flags||[]).includes("news_found"))],
-    ["Certified",cnt(c=>(c.flags||[]).includes("certified"))],
+    ["Hooks ready",cnt(c=>c.hook)],
+    ["Public emails",cnt(c=>(c.decision_maker_emails||[]).length||(c.generic_emails||[]).length)],
+    ["Phones",cnt(c=>(c.phones||[]).length)],
     ["GCC disqualified",cnt(c=>/disqualify/i.test(c.me_presence_text||""))],
   ];
-  const bars=[["Website",cnt(c=>c.website)],["Size",cnt(c=>c.headcount_band)],["CEO",cnt(c=>c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)],
-    ["LinkedIn",cnt(c=>c.linkedin_company||c.ceo_linkedin)],["Deep",cnt(c=>c.whats_happening)]];
+  const bars=[["Website",cnt(c=>c.website)],["Deep scan",cnt(c=>c.deep_scanned)],["Size (real)",cnt(c=>c.headcount_band&&!/not verified/i.test(c.headcount_band))],["CEO",cnt(c=>c.ceo_name&&c.ceo_name.indexOf("confirm via")<0)],
+    ["LinkedIn",cnt(c=>c.linkedin_company||c.ceo_linkedin)],["Signals 3+",cnt(c=>(c.recent_signals||[]).length>=3)]];
+  const sigDist={};
+  DATA.forEach(c=>(c.recent_signals||[]).forEach(s=>{const t=sigType(s); sigDist[t]=(sigDist[t]||0)+1;}));
+  const sigTot=Object.values(sigDist).reduce((a,b)=>a+b,0)||1;
+  const sigRows=Object.entries(sigDist).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+    `<tr><td><span class="sigbadge t-${k}">${esc(k)}</span></td><td class="small">${v}</td><td><div class="bar" style="margin:0"><i style="width:${Math.round(100*v/sigTot)}%"></i></div></td></tr>`).join("");
   const funnel=STATUSES.map(st=>[st,DATA.filter(c=>statusOf(c.company_id)===st).length]);
   const mix={}; DATA.forEach(c=>{ const b=c.bucket||c.hq_country||"Other"; mix[b]=(mix[b]||0)+1; });
   const claim={};
@@ -435,6 +462,9 @@ function dashHTML(){
     </div>
     <div><div class="sect">Market mix</div>
       <table class="cmp" style="margin-bottom:16px"><tbody>${mixRows}</tbody></table>
+      <div class="sect">Signal types</div>
+      <table class="cmp"><thead><tr><th>Type</th><th>Count</th><th></th></tr></thead><tbody>${sigRows}</tbody></table>
+      <div class="small muted" style="margin-top:6px">Use the type chips in the filter bar (Funding / Expansion / Partnership / Hiring / Award / Event) to pull companies with that momentum.</div>
       <div class="sect">Vertical exclusivity map</div>
       <table class="cmp"><thead><tr><th>Vertical</th><th>Prospects</th><th>Claimed by (Client/Pilot)</th></tr></thead><tbody>${vertRows}</tbody></table>
       <div class="small muted" style="margin-top:6px">Rule: one retained client per suggested vertical — before pitching a vertical, check it is still open here.</div>
@@ -460,7 +490,7 @@ function cmpHTML(){
   ${row("Certs",c=>esc((c.certifications||[]).join("; ")||"—"))}
   ${row("Clients",c=>esc((c.named_clients||[]).join("; ")||"—"))}
   ${row("DM emails",c=>esc((c.decision_maker_emails||[]).join("; ")||"—"))}
-  ${row("Signals",c=>esc((c.recent_signals||[]).slice(0,2).join(" | ")||"—"))}
+  ${row("Signals",c=>(c.recent_signals||[]).slice(0,3).map(s=>{const t=sigType(s);const d=(typeof s==="object"&&s.date)?` <span class="muted small">${esc(s.date)}</span>`:"";return `<div class="small" style="margin:2px 0"><span class="sigbadge t-${t}">${t}</span> ${esc(sigText(s).slice(0,75))}${d}</div>`;}).join("")||"—")}
   ${row("Status",c=>`<span class="pill status ${statusOf(c.company_id)}">${statusOf(c.company_id)}</span>`)}
   </tbody></table>`;
 }
@@ -474,10 +504,20 @@ function openDrawer(id){
   const li=(u,t)=>u?`<a href="${esc(u)}" target="_blank">${t}↗</a>`:"—";
   const cx=(c.cxos||[]).map(x=>`<div>${esc(x.role||"")} — <b>${esc(x.name||"")}</b> ${x.linkedin?`<a href="${esc(x.linkedin)}" target="_blank" class="small">in↗</a>`:"<span class='small muted'>find on LinkedIn</span>"}</div>`).join("")||'<span class="muted">None found — verify on call</span>';
   const dm=(c.decision_maker_emails||[]).map(e=>`<span class="tag">${esc(e)}</span>`).join(" ")||'<span class="muted">None public</span>';
-  const sig=(c.recent_signals||[]).map(s=>`<div class="small">• ${esc(s)}</div>`).join("");
+  const ge=(c.generic_emails||[]).map(e=>`<span class="tag">${esc(e)}</span>`).join(" ")||'<span class="muted">None public</span>';
+  const ph=(c.phones||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join(" ")||'<span class="muted">None found</span>';
+  const soc=Object.entries(c.socials||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" class="small">${k}↗</a>`).join(" ")||'<span class="muted">None found</span>';
+  const sig=(c.recent_signals||[]).map(s=>{
+    const t=sigType(s), o=(typeof s==="object");
+    const d=o&&s.date?`<span class="muted small"> · ${esc(s.date)}</span>`:"";
+    const src=o&&s.source?` <span class="muted small">(${esc(s.source)})</span>`:"";
+    const u=o&&s.url?` <a href="${esc(s.url)}" target="_blank" class="small">src↗</a>`:"";
+    return `<div class="small" style="margin:3px 0"><span class="sigbadge t-${t}">${t}</span> ${esc(sigText(s))}${d}${src}${u}</div>`;}).join("");
   const cert=(c.certifications||[]).map(s=>`<span class="tag v">${esc(s)}</span>`).join(" ")||'<span class="muted">None found</span>';
   const cl=(c.named_clients||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join(" ")||'<span class="muted">None published</span>';
   const narr=c.whats_happening?`<div style="background:#f0f7ff;border-left:3px solid var(--sky);padding:9px 12px;border-radius:8px;font-size:12.8px">${esc(c.whats_happening)}</div>`:'<div class="small muted">Light row — deep research not run for this company.</div>';
+  const hook=c.hook?`<div class="hookbox"><b>Outreach hook:</b> ${esc(c.hook)}</div>`:"";
+  const about=c.about_sentence?`<div class="small muted" style="margin-top:6px">${esc(c.about_sentence)}</div>`:"";
   const acts=actOf(id).map(a=>`<div class="act">${esc(a.t)} — ${esc(a.msg)}</div>`).join("")||'<span class="muted">No activity yet</span>';
   const seq=seqOf(id).map(s=>`<div class="act">${esc(s.t)} — ${esc(s.tpl)}</div>`).join("")||'<span class="muted">No emails logged</span>';
   document.getElementById("drawer").innerHTML=`
@@ -485,7 +525,7 @@ function openDrawer(id){
       <span class="pill status ${st}" style="margin-left:8px">${st}</span></h2>
     <button class="x" id="dclose">✕</button></div>
   <div class="dbody">
-    <div class="sect">What's happening now</div>${narr}
+    <div class="sect">What's happening now</div>${narr}${hook}${about}
     <div class="sect">Identity & links</div>
     <div class="kv">
       <div class="k">Website</div><div>${c.website?`<a href="${esc(c.website)}" target="_blank">${esc(c.website)}</a>`:"—"}</div>
@@ -493,17 +533,21 @@ function openDrawer(id){
       <div class="k">HQ</div><div>${esc([c.hq_city,c.hq_country].filter(Boolean).join(", ")||c.bucket||"—")}</div>
       <div class="k">Headcount</div><div>${esc(c.headcount_band||"Not verified — confirm on call")} ${c.headcount_source_url?`<a href="${esc(c.headcount_source_url)}" target="_blank" class="small">src</a>`:""}</div>
       <div class="k">Founded</div><div>${esc(c.founded_year||"—")}</div>
+      <div class="k">Open roles (site)</div><div>${c.open_roles_est?`~${c.open_roles_est} listed on the careers page`:"—"}</div>
       <div class="k">GCC check</div><div>${esc(c.me_presence_text||"")} ${c.me_evidence_url?`<a href="${esc(c.me_evidence_url)}" target="_blank" class="small">evidence</a>`:""}</div>
     </div>
     <div class="sect">Services & verticals</div>
     <div class="tags">${(c.services||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
     <div style="height:6px"></div>
     <div class="tags">${(c.suggested_verticals||[]).map(s=>`<span class="tag v">${esc(s)}</span>`).join("")}</div>
-    <div class="sect">Decision makers</div>
+    <div class="sect">Decision makers & contact</div>
     <div class="kv">
       <div class="k">CEO / Founder</div><div><b>${esc(c.ceo_name||"—")}</b> ${li(c.ceo_linkedin,"in")}</div>
       <div class="k">Other CXOs</div><div>${cx}</div>
       <div class="k">Public DM emails</div><div>${dm}</div>
+      <div class="k">Generic emails</div><div>${ge}</div>
+      <div class="k">Office phones</div><div>${ph}</div>
+      <div class="k">Socials</div><div>${soc}</div>
     </div>
     <div class="sect">Deep research</div>
     <div class="kv"><div class="k">Certifications</div><div>${cert}</div>
@@ -545,9 +589,14 @@ function togglePin(id){
 }
 /* ================= email generator ================= */
 function hookFor(c){
-  const s=sender();
-  const fact=(c.whats_happening||"").split(/(?<=\.)\s/)[0]||"";
-  return fact;
+  return c.hook || ((c.whats_happening||"").split(/(?<=\.)\s/)[0]||"");
+}
+function datapointFor(c){
+  const s=(c.recent_signals||[])[0];
+  if(!s) return "your current expansion plans";
+  const t=sigText(s), ty=sigType(s);
+  if(ty==="News"||ty==="Signal") return t.slice(0,140);
+  return `your recent ${ty.toLowerCase()} activity (${t.slice(0,100)})`;
 }
 function templates(c){
   const s=sender();
@@ -563,7 +612,7 @@ function templates(c){
     },
     "Follow-up #2": {
       subject:`Re: ${c.company} — UAE market entry`,
-      body:`Hi ${first},\n\nQuick follow-up on my note about UAE demand for ${svc.toLowerCase()}.\n\nOne recent datapoint on your side: ${((c.recent_signals||[])[0]||"your current expansion plans").toString().slice(0,140)}.\n\nIf timing is tight this quarter, even a 15-minute call would help me map whether a Dubai pipeline owner moves your win rate.\n\nBest,\n${sig}`
+      body:`Hi ${first},\n\nQuick follow-up on my note about UAE demand for ${svc.toLowerCase()}.\n\nOne recent datapoint on your side: ${datapointFor(c)}.\n\nIf timing is tight this quarter, even a 15-minute call would help me map whether a Dubai pipeline owner moves your win rate.\n\nBest,\n${sig}`
     },
     "Vertical-specific": {
       subject:`${vertical} in the UAE — exclusivity offer for ${c.company}`,
@@ -654,8 +703,9 @@ function addModal(){
       services:document.getElementById("a-svc").value?document.getElementById("a-svc").value.split(",").map(x=>x.trim()):[],
       me_presence_text:"Not checked", me_evidence_url:null, ceo_name:"CEO/Founder — confirm via LinkedIn",
       ceo_linkedin:null, cxos:[], suggested_verticals:document.getElementById("a-vert").value?document.getElementById("a-vert").value.split(",").map(x=>x.trim()):[],
-      approach:"", certifications:[], named_clients:[], recent_signals:["Not researched (light row)"],
-      whats_happening:null, linkedin_company:null, decision_maker_emails:[],
+      approach:"", certifications:[], named_clients:[], recent_signals:[],
+      whats_happening:null, hook:"", linkedin_company:null, decision_maker_emails:[],
+      generic_emails:[], phones:[], socials:{}, deep_scanned:false, open_roles_est:null,
       signals:[], source_urls:[document.getElementById("a-src").value||"https://"+(document.getElementById("a-web").value||"")].filter(Boolean),
       status:"New", flags:["manual_add"]
     };
@@ -701,7 +751,8 @@ function helpModal(){
       <b>Table</b> — dense prospect grid. Click a company for the full dossier: what's happening now, decision makers + LinkedIn,
       certifications, named clients, recent signals, and the approach plan.<br><br>
       <b>Pipeline</b> — drag cards New → Contacted → Replied → Pilot → Client. Disqualified rows stay flagged (GCC office rule).<br><br>
-      <b>Email</b> — three templates (first touch, follow-up, vertical-specific) auto-filled with research facts. Copy pastes to clipboard and logs the send. Set your signature once in sender settings.<br><br>
+      <b>Email</b> — three templates (first touch, follow-up, vertical-specific) auto-filled with the research hook and latest signal. Copy pastes to clipboard and logs the send. Set your signature once in sender settings.<br><br>
+      <b>Signal chips</b> — filter by momentum type: Funding, Expansion, Partnership, Hiring, Award, Event (GITEX). Every signal is dated and sourced where possible.<br><br>
       <b>Compare</b> — pin up to 5 companies (☆) to choose the per-vertical client side-by-side.<br><br>
       <b>Saved views</b> — store any filter combination (e.g. "India cyber, no GCC, CEO named") as a one-click view.<br><br>
       <b>Dashboard</b> — coverage stats, pipeline funnel, market mix, and the vertical-exclusivity map: one retained client per vertical.<br><br>
